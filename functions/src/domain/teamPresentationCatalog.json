@@ -2,6 +2,7 @@
   {
     "nameJa": "鹿島アントラーズ",
     "nameEn": "Kashima",
+    "shortNameJa": "鹿島",
     "aliases": [
       "鹿島アントラーズ",
       "Kashima",
@@ -18,6 +19,7 @@
   {
     "nameJa": "水戸ホーリーホック",
     "nameEn": "Mito Hollyhock",
+    "shortNameJa": "水戸",
     "aliases": [
       "水戸ホーリーホック",
       "Mito Hollyhock",
@@ -32,6 +34,7 @@
   {
     "nameJa": "浦和レッズ",
     "nameEn": "Urawa Reds",
+    "shortNameJa": "浦和",
     "aliases": [
       "浦和レッズ",
       "Urawa Reds",
@@ -46,6 +49,7 @@
   {
     "nameJa": "ジェフユナイテッド千葉",
     "nameEn": "JEF United Chiba",
+    "shortNameJa": "千葉",
     "aliases": [
       "ジェフユナイテッド千葉",
       "JEF United Chiba",
@@ -63,6 +67,7 @@
   {
     "nameJa": "柏レイソル",
     "nameEn": "Kashiwa Reysol",
+    "shortNameJa": "柏",
     "aliases": [
       "柏レイソル",
       "Kashiwa Reysol",
@@ -77,6 +82,7 @@
   {
     "nameJa": "ＦＣ東京",
     "nameEn": "FC Tokyo",
+    "shortNameJa": "FC東京",
     "aliases": [
       "ＦＣ東京",
       "FC Tokyo",
@@ -100,6 +106,7 @@
   {
     "nameJa": "東京ヴェルディ",
     "nameEn": "Tokyo Verdy",
+    "shortNameJa": "東京Ｖ",
     "aliases": [
       "東京ヴェルディ",
       "Tokyo Verdy",
@@ -114,6 +121,7 @@
   {
     "nameJa": "ＦＣ町田ゼルビア",
     "nameEn": "FC Machida Zelvia",
+    "shortNameJa": "町田",
     "aliases": [
       "ＦＣ町田ゼルビア",
       "FC Machida Zelvia",
@@ -131,6 +139,7 @@
   {
     "nameJa": "川崎フロンターレ",
     "nameEn": "Kawasaki Frontale",
+    "shortNameJa": "川崎Ｆ",
     "aliases": [
       "川崎フロンターレ",
       "Kawasaki Frontale",
@@ -145,6 +154,7 @@
   {
     "nameJa": "横浜Ｆ・マリノス",
     "nameEn": "Yokohama F･Marinos",
+    "shortNameJa": "横浜FM",
     "aliases": [
       "横浜Ｆ・マリノス",
       "Yokohama F･Marinos",
@@ -162,6 +172,7 @@
   {
     "nameJa": "清水エスパルス",
     "nameEn": "Shimizu S-Pulse",
+    "shortNameJa": "清水",
     "aliases": [
       "清水エスパルス",
       "Shimizu S-Pulse",
@@ -176,6 +187,7 @@
   {
     "nameJa": "名古屋グランパス",
     "nameEn": "Nagoya Grampus",
+    "shortNameJa": "名古屋",
     "aliases": [
       "名古屋グランパス",
       "Nagoya Grampus",
@@ -190,6 +202,7 @@
   {
     "nameJa": "京都サンガF.C.",
     "nameEn": "Kyoto Sanga F.C.",
+    "shortNameJa": "京都",
     "aliases": [
       "京都サンガF.C.",
       "Kyoto Sanga F.C.",
@@ -205,6 +218,7 @@
   {
     "nameJa": "ガンバ大阪",
     "nameEn": "Gamba Osaka",
+    "shortNameJa": "Ｇ大阪",
     "aliases": [
       "ガンバ大阪",
       "Gamba Osaka",
@@ -219,6 +233,7 @@
   {
     "nameJa": "セレッソ大阪",
     "nameEn": "Cerezo Osaka",
+    "shortNameJa": "Ｃ大阪",
     "aliases": [
       "セレッソ大阪",
       "Cerezo Osaka",
@@ -233,6 +248,7 @@
   {
     "nameJa": "ヴィッセル神戸",
     "nameEn": "Vissel Kobe",
+    "shortNameJa": "神戸",
     "aliases": [
       "ヴィッセル神戸",
       "Vissel Kobe",
@@ -247,6 +263,7 @@
   {
     "nameJa": "ファジアーノ岡山",
     "nameEn": "Fagiano Okayama",
+    "shortNameJa": "岡山",
     "aliases": [
       "ファジアーノ岡山",
       "Fagiano Okayama",
@@ -261,6 +278,7 @@
   {
     "nameJa": "サンフレッチェ広島",
     "nameEn": "Sanfrecce Hiroshima",
+    "shortNameJa": "広島",
     "aliases": [
       "サンフレッチェ広島",
       "Sanfrecce Hiroshima",
@@ -275,6 +293,7 @@
   {
     "nameJa": "アビスパ福岡",
     "nameEn": "Avispa Fukuoka",
+    "shortNameJa": "福岡",
     "aliases": [
       "アビスパ福岡",
       "Avispa Fukuoka",
@@ -289,6 +308,7 @@
   {
     "nameJa": "Ｖ・ファーレン長崎",
     "nameEn": "V-Varen Nagasaki",
+    "shortNameJa": "長崎",
     "aliases": [
       "Ｖ・ファーレン長崎",
       "V-Varen Nagasaki",
@@ -305,6 +325,7 @@
   {
     "nameJa": "ベガルタ仙台",
     "nameEn": "Vegalta Sendai",
+    "shortNameJa": "仙台",
     "aliases": [
       "ベガルタ仙台",
       "Vegalta Sendai",
@@ -319,6 +340,7 @@
   {
     "nameJa": "湘南ベルマーレ",
     "nameEn": "Shonan Bellmare",
+    "shortNameJa": "湘南",
     "aliases": [
       "湘南ベルマーレ",
       "Shonan Bellmare",
@@ -333,6 +355,7 @@
   {
     "nameJa": "ブラウブリッツ秋田",
     "nameEn": "Blaublitz Akita",
+    "shortNameJa": "秋田",
     "aliases": [
       "ブラウブリッツ秋田",
       "Blaublitz Akita",
@@ -347,6 +370,7 @@
   {
     "nameJa": "横浜ＦＣ",
     "nameEn": "Yokohama FC",
+    "shortNameJa": "横浜FC",
     "aliases": [
       "横浜ＦＣ",
       "Yokohama FC",
@@ -361,6 +385,7 @@
   {
     "nameJa": "モンテディオ山形",
     "nameEn": "Montedio Yamagata",
+    "shortNameJa": "山形",
     "aliases": [
       "モンテディオ山形",
       "Montedio Yamagata",
@@ -375,6 +400,7 @@
   {
     "nameJa": "栃木シティ",
     "nameEn": "Tochigi City",
+    "shortNameJa": "栃木Ｃ",
     "aliases": [
       "栃木シティ",
       "Tochigi City",
@@ -388,6 +414,7 @@
   {
     "nameJa": "栃木ＳＣ",
     "nameEn": "Tochigi SC",
+    "shortNameJa": "栃木SC",
     "aliases": [
       "栃木ＳＣ",
       "Tochigi SC",
@@ -410,6 +437,7 @@
   {
     "nameJa": "ヴァンフォーレ甲府",
     "nameEn": "Ventforet Kofu",
+    "shortNameJa": "甲府",
     "aliases": [
       "ヴァンフォーレ甲府",
       "Ventforet Kofu",
@@ -424,6 +452,7 @@
   {
     "nameJa": "藤枝ＭＹＦＣ",
     "nameEn": "Fujieda MYFC",
+    "shortNameJa": "藤枝",
     "aliases": [
       "藤枝ＭＹＦＣ",
       "Fujieda MYFC",
@@ -438,6 +467,7 @@
   {
     "nameJa": "ジュビロ磐田",
     "nameEn": "Jubilo Iwata",
+    "shortNameJa": "磐田",
     "aliases": [
       "ジュビロ磐田",
       "Jubilo Iwata",
@@ -452,6 +482,7 @@
   {
     "nameJa": "徳島ヴォルティス",
     "nameEn": "Tokushima Vortis",
+    "shortNameJa": "徳島",
     "aliases": [
       "徳島ヴォルティス",
       "Tokushima Vortis",
@@ -466,6 +497,7 @@
   {
     "nameJa": "アルビレックス新潟",
     "nameEn": "Albirex Niigata",
+    "shortNameJa": "新潟",
     "aliases": [
       "アルビレックス新潟",
       "Albirex Niigata",
@@ -480,6 +512,7 @@
   {
     "nameJa": "愛媛ＦＣ",
     "nameEn": "Ehime FC",
+    "shortNameJa": "愛媛",
     "aliases": [
       "愛媛ＦＣ",
       "Ehime FC",
@@ -494,6 +527,7 @@
   {
     "nameJa": "ザスパ群馬",
     "nameEn": "Thespa Gunma",
+    "shortNameJa": "群馬",
     "aliases": [
       "ザスパ群馬",
       "Thespa Gunma",
@@ -509,6 +543,7 @@
   {
     "nameJa": "いわきＦＣ",
     "nameEn": "Iwaki FC",
+    "shortNameJa": "いわき",
     "aliases": [
       "いわきＦＣ",
       "Iwaki FC",
@@ -524,6 +559,7 @@
   {
     "nameJa": "ＲＢ大宮アルディージャ",
     "nameEn": "RB Omiya Ardija",
+    "shortNameJa": "大宮",
     "aliases": [
       "ＲＢ大宮アルディージャ",
       "RB Omiya Ardija",
@@ -542,6 +578,7 @@
   {
     "nameJa": "北海道コンサドーレ札幌",
     "nameEn": "Hokkaido Consadole Sapporo",
+    "shortNameJa": "札幌",
     "aliases": [
       "北海道コンサドーレ札幌",
       "Hokkaido Consadole Sapporo",
@@ -557,6 +594,7 @@
   {
     "nameJa": "サガン鳥栖",
     "nameEn": "Sagan Tosu",
+    "shortNameJa": "鳥栖",
     "aliases": [
       "サガン鳥栖",
       "Sagan Tosu",
@@ -570,6 +608,7 @@
   {
     "nameJa": "鹿児島ユナイテッドＦＣ",
     "nameEn": "Kagoshima United",
+    "shortNameJa": "鹿児島",
     "aliases": [
       "鹿児島ユナイテッドＦＣ",
       "Kagoshima United",
@@ -585,6 +624,7 @@
   {
     "nameJa": "レノファ山口ＦＣ",
     "nameEn": "Renofa Yamaguchi",
+    "shortNameJa": "山口",
     "aliases": [
       "レノファ山口ＦＣ",
       "Renofa Yamaguchi",
@@ -600,6 +640,7 @@
   {
     "nameJa": "ロアッソ熊本",
     "nameEn": "Roasso Kumamoto",
+    "shortNameJa": "熊本",
     "aliases": [
       "ロアッソ熊本",
       "Roasso Kumamoto",
@@ -614,6 +655,7 @@
   {
     "nameJa": "大分トリニータ",
     "nameEn": "Oita Trinita",
+    "shortNameJa": "大分",
     "aliases": [
       "大分トリニータ",
       "Oita Trinita",
@@ -627,6 +669,7 @@
   {
     "nameJa": "ヴァンラーレ八戸",
     "nameEn": "Vanraure Hachinohe",
+    "shortNameJa": "八戸",
     "aliases": [
       "ヴァンラーレ八戸",
       "Vanraure Hachinohe",
@@ -641,6 +684,7 @@
   {
     "nameJa": "ＦＣ岐阜",
     "nameEn": "FC Gifu",
+    "shortNameJa": "岐阜",
     "aliases": [
       "ＦＣ岐阜",
       "FC Gifu",
@@ -655,6 +699,7 @@
   {
     "nameJa": "松本山雅ＦＣ",
     "nameEn": "Matsumoto Yamaga",
+    "shortNameJa": "松本",
     "aliases": [
       "松本山雅ＦＣ",
       "Matsumoto Yamaga",
@@ -671,6 +716,7 @@
   {
     "nameJa": "福島ユナイテッドＦＣ",
     "nameEn": "Fukushima United",
+    "shortNameJa": "福島",
     "aliases": [
       "福島ユナイテッドＦＣ",
       "Fukushima United",
@@ -686,6 +732,7 @@
   {
     "nameJa": "カターレ富山",
     "nameEn": "Kataller Toyama",
+    "shortNameJa": "富山",
     "aliases": [
       "カターレ富山",
       "Kataller Toyama",
@@ -700,6 +747,7 @@
   {
     "nameJa": "高知ユナイテッドＳＣ",
     "nameEn": "Kochi United",
+    "shortNameJa": "高知",
     "aliases": [
       "高知ユナイテッドＳＣ",
       "Kochi United",
@@ -715,6 +763,7 @@
   {
     "nameJa": "奈良クラブ",
     "nameEn": "Nara Club",
+    "shortNameJa": "奈良",
     "aliases": [
       "奈良クラブ",
       "Nara Club",
@@ -728,6 +777,7 @@
   {
     "nameJa": "ＳＣ相模原",
     "nameEn": "SC Sagamihara",
+    "shortNameJa": "相模原",
     "aliases": [
       "ＳＣ相模原",
       "SC Sagamihara",
@@ -743,6 +793,7 @@
   {
     "nameJa": "ＡＣ長野パルセイロ",
     "nameEn": "AC Nagano Parceiro",
+    "shortNameJa": "長野",
     "aliases": [
       "ＡＣ長野パルセイロ",
       "AC Nagano Parceiro",
@@ -760,6 +811,7 @@
   {
     "nameJa": "ツエーゲン金沢",
     "nameEn": "Zweigen Kanazawa",
+    "shortNameJa": "金沢",
     "aliases": [
       "ツエーゲン金沢",
       "Zweigen Kanazawa",
@@ -775,6 +827,7 @@
   {
     "nameJa": "ＦＣ大阪",
     "nameEn": "FC Osaka",
+    "shortNameJa": "FC大阪",
     "aliases": [
       "ＦＣ大阪",
       "FC Osaka",
@@ -790,6 +843,7 @@
   {
     "nameJa": "ＦＣ今治",
     "nameEn": "FC Imabari",
+    "shortNameJa": "今治",
     "aliases": [
       "ＦＣ今治",
       "FC Imabari",
@@ -805,6 +859,7 @@
   {
     "nameJa": "カマタマーレ讃岐",
     "nameEn": "Kamatamare Sanuki",
+    "shortNameJa": "讃岐",
     "aliases": [
       "カマタマーレ讃岐",
       "Kamatamare Sanuki",
@@ -819,6 +874,7 @@
   {
     "nameJa": "テゲバジャーロ宮崎",
     "nameEn": "Tegevajaro Miyazaki",
+    "shortNameJa": "宮崎",
     "aliases": [
       "テゲバジャーロ宮崎",
       "Tegevajaro Miyazaki",
@@ -833,6 +889,7 @@
   {
     "nameJa": "ガイナーレ鳥取",
     "nameEn": "Gainare Tottori",
+    "shortNameJa": "鳥取",
     "aliases": [
       "ガイナーレ鳥取",
       "Gainare Tottori",
@@ -847,6 +904,7 @@
   {
     "nameJa": "ギラヴァンツ北九州",
     "nameEn": "Giravanz Kitakyushu",
+    "shortNameJa": "北九州",
     "aliases": [
       "ギラヴァンツ北九州",
       "Giravanz Kitakyushu",
@@ -862,6 +920,7 @@
   {
     "nameJa": "ＦＣ琉球",
     "nameEn": "FC Ryukyu",
+    "shortNameJa": "琉球",
     "aliases": [
       "ＦＣ琉球",
       "FC Ryukyu",
@@ -877,6 +936,7 @@
   {
     "nameJa": "レイラック滋賀FC",
     "nameEn": "Reilac Shiga FC",
+    "shortNameJa": "滋賀",
     "aliases": [
       "レイラック滋賀FC",
       "Reilac Shiga FC",
@@ -893,6 +953,7 @@
   {
     "nameJa": "",
     "nameEn": "AFC Bournemouth",
+    "shortNameJa": "",
     "aliases": [
       "AFC Bournemouth"
     ],
@@ -904,6 +965,7 @@
   {
     "nameJa": "アーセナル",
     "nameEn": "Arsenal",
+    "shortNameJa": "",
     "aliases": [
       "Arsenal",
       "Arsenal FC"
@@ -916,6 +978,7 @@
   {
     "nameJa": "",
     "nameEn": "Aston Villa",
+    "shortNameJa": "",
     "aliases": [
       "Aston Villa"
     ],
@@ -927,6 +990,7 @@
   {
     "nameJa": "",
     "nameEn": "Brentford",
+    "shortNameJa": "",
     "aliases": [
       "Brentford"
     ],
@@ -938,6 +1002,7 @@
   {
     "nameJa": "",
     "nameEn": "Brighton & Hove Albion",
+    "shortNameJa": "",
     "aliases": [
       "Brighton & Hove Albion"
     ],
@@ -949,6 +1014,7 @@
   {
     "nameJa": "",
     "nameEn": "Chelsea",
+    "shortNameJa": "",
     "aliases": [
       "Chelsea"
     ],
@@ -960,6 +1026,7 @@
   {
     "nameJa": "",
     "nameEn": "Coventry City",
+    "shortNameJa": "",
     "aliases": [
       "Coventry City"
     ],
@@ -971,6 +1038,7 @@
   {
     "nameJa": "",
     "nameEn": "Crystal Palace",
+    "shortNameJa": "",
     "aliases": [
       "Crystal Palace"
     ],
@@ -982,6 +1050,7 @@
   {
     "nameJa": "",
     "nameEn": "Everton",
+    "shortNameJa": "",
     "aliases": [
       "Everton"
     ],
@@ -993,6 +1062,7 @@
   {
     "nameJa": "",
     "nameEn": "Fulham",
+    "shortNameJa": "",
     "aliases": [
       "Fulham"
     ],
@@ -1004,6 +1074,7 @@
   {
     "nameJa": "",
     "nameEn": "Hull City",
+    "shortNameJa": "",
     "aliases": [
       "Hull City"
     ],
@@ -1015,6 +1086,7 @@
   {
     "nameJa": "",
     "nameEn": "Ipswich Town",
+    "shortNameJa": "",
     "aliases": [
       "Ipswich Town"
     ],
@@ -1026,6 +1098,7 @@
   {
     "nameJa": "",
     "nameEn": "Leeds United",
+    "shortNameJa": "",
     "aliases": [
       "Leeds United"
     ],
@@ -1037,6 +1110,7 @@
   {
     "nameJa": "",
     "nameEn": "Liverpool",
+    "shortNameJa": "",
     "aliases": [
       "Liverpool"
     ],
@@ -1048,6 +1122,7 @@
   {
     "nameJa": "",
     "nameEn": "Manchester City",
+    "shortNameJa": "",
     "aliases": [
       "Manchester City"
     ],
@@ -1059,6 +1134,7 @@
   {
     "nameJa": "",
     "nameEn": "Manchester United",
+    "shortNameJa": "",
     "aliases": [
       "Manchester United"
     ],
@@ -1070,6 +1146,7 @@
   {
     "nameJa": "",
     "nameEn": "Newcastle United",
+    "shortNameJa": "",
     "aliases": [
       "Newcastle United"
     ],
@@ -1081,6 +1158,7 @@
   {
     "nameJa": "",
     "nameEn": "Nottingham Forest",
+    "shortNameJa": "",
     "aliases": [
       "Nottingham Forest"
     ],
@@ -1092,6 +1170,7 @@
   {
     "nameJa": "",
     "nameEn": "Sunderland",
+    "shortNameJa": "",
     "aliases": [
       "Sunderland"
     ],
@@ -1103,6 +1182,7 @@
   {
     "nameJa": "",
     "nameEn": "Tottenham Hotspur",
+    "shortNameJa": "",
     "aliases": [
       "Tottenham Hotspur",
       "Tottenham"
@@ -1115,6 +1195,7 @@
   {
     "nameJa": "",
     "nameEn": "Fleetwood Town",
+    "shortNameJa": "",
     "aliases": [
       "Fleetwood Town"
     ],
@@ -1126,6 +1207,7 @@
   {
     "nameJa": "",
     "nameEn": "Real Betis",
+    "shortNameJa": "",
     "aliases": [
       "Real Betis"
     ],
@@ -1137,6 +1219,7 @@
   {
     "nameJa": "",
     "nameEn": "Real Madrid",
+    "shortNameJa": "",
     "aliases": [
       "Real Madrid"
     ],
@@ -1148,6 +1231,7 @@
   {
     "nameJa": "",
     "nameEn": "Bayern Munich",
+    "shortNameJa": "",
     "aliases": [
       "Bayern Munich",
       "Bayern München"
@@ -1160,6 +1244,7 @@
   {
     "nameJa": "",
     "nameEn": "Borussia Dortmund",
+    "shortNameJa": "",
     "aliases": [
       "Borussia Dortmund"
     ],
@@ -1171,6 +1256,7 @@
   {
     "nameJa": "",
     "nameEn": "Lille",
+    "shortNameJa": "",
     "aliases": [
       "Lille"
     ],
@@ -1182,6 +1268,7 @@
   {
     "nameJa": "",
     "nameEn": "Napoli",
+    "shortNameJa": "",
     "aliases": [
       "Napoli"
     ],
@@ -1193,6 +1280,7 @@
   {
     "nameJa": "",
     "nameEn": "Slavia Prague",
+    "shortNameJa": "",
     "aliases": [
       "Slavia Prague",
       "Slavia Praha"
@@ -1205,6 +1293,7 @@
   {
     "nameJa": "",
     "nameEn": "Sabah",
+    "shortNameJa": "",
     "aliases": [],
     "scopedAliases": [
       "Sabah",

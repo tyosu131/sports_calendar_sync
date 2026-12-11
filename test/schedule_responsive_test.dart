@@ -121,7 +121,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('compact labels use the full display name', (tester) async {
+  testWidgets('compact J.League labels use the official short name', (
+    tester,
+  ) async {
     await pumpCalendar(tester, const Size(390, 844), [
       Game(
         id: 'frontale',
@@ -137,12 +139,11 @@ void main() {
         status: GameStatus.scheduled,
       ),
     ]);
-    final frontale = tester.widget<Text>(find.text('川崎フロンターレ/浦和レッズ'));
+    final frontale = tester.widget<Text>(find.text('川崎Ｆ/浦和'));
     expect(frontale.maxLines, 1);
     expect(frontale.overflow, TextOverflow.ellipsis);
-    expect(find.text('川崎/浦和'), findsNothing);
+    expect(find.text('川崎フロンターレ/浦和レッズ'), findsNothing);
     expect(find.text('川/浦'), findsNothing);
-    expect(find.text('川崎F'), findsNothing);
 
     await pumpCalendar(tester, const Size(390, 844), [
       Game(
@@ -166,6 +167,14 @@ void main() {
     expect(marker.overflow, TextOverflow.ellipsis);
     expect(find.text('Y/H'), findsNothing);
     expect(find.text('Giants/Tigers'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('overseas compact labels keep the full English name', (
+    tester,
+  ) async {
+    await pumpCalendar(tester, const Size(390, 844), [makeGame('one', 9)]);
+    expect(find.text('Arsenal/Brighton & Hove Albion'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

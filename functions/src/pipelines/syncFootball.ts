@@ -17,7 +17,10 @@
 import axios from "axios";
 import { getFirestore } from "firebase-admin/firestore";
 import { adaptFootballFixtureToGameDoc } from "../adapters/football_adapter";
-import { findCompetitionSeasonProfileForLeague } from "../config/competitionSeasons";
+import {
+  findCompetitionSeasonProfileForLeague,
+  japanCalendarDate,
+} from "../config/competitionSeasons";
 import { RapidApiFootballFixture } from "../types";
 import { getTranslationMap, translateTeamName } from "../utils/translation";
 
@@ -64,7 +67,10 @@ async function fetchFixtures(
  * Main sync pipeline for football.
  * Call this from a scheduled Cloud Function.
  */
-export async function syncFootballFixtures(rapidApiKey: string): Promise<void> {
+export async function syncFootballFixtures(
+  rapidApiKey: string,
+  now: Date = new Date()
+): Promise<void> {
   const db = getFirestore();
 
   // 1. Load all football leagues with a rapidApiId
@@ -119,11 +125,11 @@ export async function syncFootballFixtures(rapidApiKey: string): Promise<void> {
     const seasonProfile = findCompetitionSeasonProfileForLeague({
       competitionKey,
       externalLeagueId,
-    });
+    }, now);
 
     if (!seasonProfile) {
       console.warn(
-        `Skipping ${leagueData.nameEn}: no competition season profile found.`
+        `Skipping ${leagueData.nameEn}: no single competition season profile covers ${japanCalendarDate(now)}.`
       );
       continue;
     }

@@ -54,7 +54,7 @@ async function fetchFixtures(leagueId, season, rapidApiKey) {
  * Main sync pipeline for football.
  * Call this from a scheduled Cloud Function.
  */
-async function syncFootballFixtures(rapidApiKey) {
+async function syncFootballFixtures(rapidApiKey, now = new Date()) {
     const db = (0, firestore_1.getFirestore)();
     // 1. Load all football leagues with a rapidApiId
     const leaguesSnap = await db
@@ -98,9 +98,9 @@ async function syncFootballFixtures(rapidApiKey) {
         const seasonProfile = (0, competitionSeasons_1.findCompetitionSeasonProfileForLeague)({
             competitionKey,
             externalLeagueId,
-        });
+        }, now);
         if (!seasonProfile) {
-            console.warn(`Skipping ${leagueData.nameEn}: no competition season profile found.`);
+            console.warn(`Skipping ${leagueData.nameEn}: no single competition season profile covers ${(0, competitionSeasons_1.japanCalendarDate)(now)}.`);
             continue;
         }
         if (!seasonProfile.apiAccessibleOnCurrentPlan) {

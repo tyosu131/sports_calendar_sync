@@ -44,6 +44,28 @@ class TeamDisplayNamePolicy {
     provider: game.awayTeamProviderName,
   );
 
+  /// Compact label for tight Schedule tiles.
+  ///
+  /// Japanese domestic football uses the J.League official short name from the
+  /// reviewed catalog (for example 「川崎Ｆ」). Anything else, including an
+  /// English display or a club without a reviewed short name, keeps the full
+  /// display name; no abbreviation is invented.
+  String compactHomeName(Game game) =>
+      compactName(homeName(game), competitionKey: game.competitionKey);
+
+  String compactAwayName(Game game) =>
+      compactName(awayName(game), competitionKey: game.competitionKey);
+
+  String compactName(String displayName, {required String? competitionKey}) {
+    final full = displayName.trim();
+    if (full.isEmpty) return full;
+    if (languageFor(competitionKey) != DisplayLanguage.japanese) return full;
+    final shortName = clubPresentation([
+      full,
+    ], competitionKey: competitionKey)?.shortNameJa.trim();
+    return shortName == null || shortName.isEmpty ? full : shortName;
+  }
+
   String _select({
     String? teamId,
     required String? competitionKey,

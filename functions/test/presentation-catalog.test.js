@@ -9,13 +9,27 @@ test('Flutter and server presentation catalogs are generated from the same evide
 
 test('presentation data never adds a canonical/provider identity or membership', () => {
   for (const entry of entries) {
-    assert.deepEqual(Object.keys(entry).sort(), ['aliases', 'competitionKeys', 'logoUrl', 'nameEn', 'nameJa', 'scopedAliases', 'source']);
+    assert.deepEqual(Object.keys(entry).sort(), ['aliases', 'competitionKeys', 'logoUrl', 'nameEn', 'nameJa', 'scopedAliases', 'shortNameJa', 'source']);
     assert.equal(new URL(entry.logoUrl).protocol, 'https:');
     assert.equal(clubPresentation([entry.nameEn], entry.competitionKeys[0]), entry);
   }
   const {internalTeamIdForGoalTeam} = require('../lib/providers/goal/teamIdentity');
   for (const team of require('../scripts/data/goalPresentationEvidence.json')) {
     assert.equal(internalTeamIdForGoalTeam(team.id), undefined);
+  }
+});
+
+test('J.League short names are display-only and exist only for reviewed domestic clubs', () => {
+  const {jleagueShortNamesById} = require('../scripts/data/jleagueShortNames');
+  const domestic = entries.filter(entry => /\/j[123]Teams\.js$/.test(entry.source));
+  assert.equal(domestic.length, Object.keys(jleagueShortNamesById).length);
+  for (const entry of domestic) {
+    assert.ok(entry.shortNameJa.trim().length > 0, entry.nameJa);
+    // The short name is not a matching alias unless the catalog already had it.
+    assert.equal(clubPresentation([entry.nameJa], 'football_j1'), entry);
+  }
+  for (const entry of entries.filter(entry => !domestic.includes(entry))) {
+    assert.equal(entry.shortNameJa, '', entry.nameEn);
   }
 });
 
