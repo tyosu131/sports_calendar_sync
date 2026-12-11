@@ -33,6 +33,8 @@ void main() {
   test('catalog covers every V1 competition with full and compact labels', () {
     const expected = {
       'football_j1': ('J1リーグ', 'J1 League', 'J1'),
+      'football_j2': ('J2リーグ', 'J2 League', 'J2'),
+      'football_j3': ('J3リーグ', 'J3 League', 'J3'),
       'football_j_league_cup': (
         'ルヴァンカップ',
         'J.League Cup',

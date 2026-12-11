@@ -10,6 +10,7 @@
 'use strict';
 
 const {
+  JLEAGUE_2026_27_DIVISION_KEYS,
   competitionSeasonMemberships,
 } = require('./data/competitionSeasonMemberships');
 const { listCompetitionKeys } = require('./data/competitionRegistry');
@@ -620,6 +621,57 @@ function validateSpecial2026SeedabilityApproved(season, failures) {
   }
 }
 
+const JLEAGUE_DIVISION_SIZE = 20;
+
+/**
+ * The three 2026/27 J.LEAGUE divisions are one promotion/relegation set: each
+ * league has 20 clubs and no club may sit in two divisions of the same season.
+ * Runs only when every division key is present in [seasons].
+ */
+function validateJLeague202627Divisions(seasons, failures) {
+  const divisions = JLEAGUE_2026_27_DIVISION_KEYS.map((key) =>
+    seasons.find((season) => season && season.competitionSeasonKey === key)
+  );
+  if (divisions.some((division) => !division)) {
+    return;
+  }
+
+  const ownerByTeamId = new Map();
+  for (const division of divisions) {
+    const competitionSeasonKey = division.competitionSeasonKey;
+    const teamIds = Array.isArray(division.memberTeamIds)
+      ? division.memberTeamIds
+      : [];
+
+    if (division.membershipType !== 'league') {
+      addFailure(failures, 'J.LEAGUE division membershipType must be league.', {
+        competitionSeasonKey,
+      });
+    }
+
+    if (teamIds.length !== JLEAGUE_DIVISION_SIZE) {
+      addFailure(
+        failures,
+        `J.LEAGUE 2026/27 division must list exactly ${JLEAGUE_DIVISION_SIZE} memberTeamIds.`,
+        { competitionSeasonKey }
+      );
+    }
+
+    for (const teamId of teamIds) {
+      const owner = ownerByTeamId.get(teamId);
+      if (owner && owner !== competitionSeasonKey) {
+        addFailure(
+          failures,
+          `teamId must not appear in two J.LEAGUE 2026/27 divisions (also in ${owner}).`,
+          { competitionSeasonKey, teamId }
+        );
+      } else {
+        ownerByTeamId.set(teamId, competitionSeasonKey);
+      }
+    }
+  }
+}
+
 function verifyCompetitionSeasonMemberships(args = {}, options = {}) {
   const failures = [];
   const seasons = options.seasons || validateModuleShape(failures);
@@ -649,6 +701,10 @@ function verifyCompetitionSeasonMemberships(args = {}, options = {}) {
       'Requested competitionSeasonKey was not found.',
       { competitionSeasonKey: args.seasonKey }
     );
+  }
+
+  if (!args.seasonKey) {
+    validateJLeague202627Divisions(seasons, failures);
   }
 
   for (const season of targetSeasons) {

@@ -99,6 +99,116 @@ const FOOTBALL_J2_J3_2026_HYAKUNEN_TEAM_ID_STATUSES = {
   fc_ryukyu: 'confirmed_team_master',
 };
 
+// 2026/27 J.LEAGUE divisions (autumn-spring season, 2026-08 to 2027-06).
+// Source: J.LEAGUE official 2026/27 player directory, which lists the clubs
+// under ■Ｊ１ / ■Ｊ２ / ■Ｊ３. Clubs are stable /teams/{id} values; the
+// team master `competitionKey` is the club's earlier division and is not
+// rewritten here. Promotion/relegation is expressed only by these lists.
+const JLEAGUE_2026_27_SOURCE = {
+  official: [
+    'https://www.jleague.jp/news/article/34439/',
+    'https://www.jleague.jp/news/article/32304/',
+  ],
+  reviewDocument: 'docs/jleague-2026-27-membership-review.md',
+};
+
+const JLEAGUE_2026_27_J1_TEAM_IDS = [
+  'kashima_antlers',
+  'mito_hollyhock',
+  'urawa_reds',
+  'jef_united_chiba',
+  'kashiwa_reysol',
+  'fc_tokyo',
+  'tokyo_verdy',
+  'fc_machida_zelvia',
+  'kawasaki_frontale',
+  'yokohama_f_marinos',
+  'shimizu_s_pulse',
+  'nagoya_grampus',
+  'kyoto_sanga',
+  'gamba_osaka',
+  'cerezo_osaka',
+  'vissel_kobe',
+  'fagiano_okayama',
+  'sanfrecce_hiroshima',
+  'avispa_fukuoka',
+  'v_varen_nagasaki',
+];
+
+const JLEAGUE_2026_27_J2_TEAM_IDS = [
+  'hokkaido_consadole_sapporo',
+  'vanraure_hachinohe',
+  'vegalta_sendai',
+  'blaublitz_akita',
+  'montedio_yamagata',
+  'iwaki_fc',
+  'tochigi_city',
+  'rb_omiya_ardija',
+  'yokohama_fc',
+  'shonan_bellmare',
+  'ventforet_kofu',
+  'albirex_niigata',
+  'kataller_toyama',
+  'jubilo_iwata',
+  'fujieda_myfc',
+  'tokushima_vortis',
+  'fc_imabari',
+  'sagan_tosu',
+  'oita_trinita',
+  'tegevajaro_miyazaki',
+];
+
+const JLEAGUE_2026_27_J3_TEAM_IDS = [
+  'fukushima_united',
+  'tochigi_sc',
+  'thespa_gunma',
+  'sc_sagamihara',
+  'matsumoto_yamaga',
+  'ac_nagano_parceiro',
+  'zweigen_kanazawa',
+  'fc_gifu',
+  'reilac_shiga',
+  'fc_osaka',
+  'nara_club',
+  'gainare_tottori',
+  'renofa_yamaguchi',
+  'kamatamare_sanuki',
+  'ehime_fc',
+  'kochi_united',
+  'giravanz_kitakyushu',
+  'roasso_kumamoto',
+  'kagoshima_united',
+  'fc_ryukyu',
+];
+
+function confirmedStatuses(teamIds) {
+  return Object.fromEntries(
+    teamIds.map((teamId) => [teamId, 'confirmed_team_master']),
+  );
+}
+
+function jleague202627Division(competitionKey, displayNameJa, teamIds) {
+  return {
+    competitionSeasonKey: `${competitionKey}_2026_27`,
+    seasonYear: 2026,
+    competitionKey,
+    displayNameJa,
+    membershipType: 'league',
+    source: JLEAGUE_2026_27_SOURCE,
+    memberTeamIds: teamIds,
+    teamIdStatuses: confirmedStatuses(teamIds),
+    status: 'seedable',
+    seedable: true,
+  };
+}
+
+/** competitionSeasonKeys of the three 2026/27 J.LEAGUE divisions. */
+const JLEAGUE_2026_27_DIVISION_KEYS = [
+  'football_j1_2026_27',
+  'football_j2_2026_27',
+  'football_j3_2026_27',
+];
+
 const competitionSeasonMemberships = [
   {
     competitionSeasonKey: 'football_j2_j3_2026_hyakunen',
@@ -183,6 +293,21 @@ const competitionSeasonMemberships = [
     status: 'seedable',
     seedable: true,
   },
+  jleague202627Division(
+    'football_j1',
+    '2026/27 明治安田Ｊ１リーグ',
+    JLEAGUE_2026_27_J1_TEAM_IDS,
+  ),
+  jleague202627Division(
+    'football_j2',
+    '2026/27 明治安田Ｊ２リーグ',
+    JLEAGUE_2026_27_J2_TEAM_IDS,
+  ),
+  jleague202627Division(
+    'football_j3',
+    '2026/27 明治安田Ｊ３リーグ',
+    JLEAGUE_2026_27_J3_TEAM_IDS,
+  ),
 ];
 
 function listCompetitionSeasonMembershipKeys() {
@@ -193,6 +318,7 @@ function listCompetitionSeasonMembershipKeys() {
 }
 
 module.exports = {
+  JLEAGUE_2026_27_DIVISION_KEYS,
   competitionSeasonMemberships,
   jLeagueMembershipScaffolds,
   listCompetitionSeasonMembershipKeys,

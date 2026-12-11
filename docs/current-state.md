@@ -1,5 +1,11 @@
 # Current State — sports_calendar_sync
 
+## J.LEAGUE 2026/27 divisions (2026-12-11, branch only)
+
+- Canonical memberships `football_j1_2026_27` / `football_j2_2026_27` / `football_j3_2026_27` (20 clubs each, from the J.LEAGUE official 2026/27 player directory) are added to local seed data. Not seeded to production.
+- `SportsRegistry` adds J2リーグ / J3リーグ under サッカー; J1's registry label is now J1リーグ. Until the memberships are seeded, J1 / J2 / J3 lists use the legacy team-master fallback.
+- See [J.LEAGUE 2026/27 membership review](jleague-2026-27-membership-review.md). Real-device confirmation is pending.
+
 ## V1.5 stabilization and release closure (2026-10-11)
 
 - Repository implementation and stabilization are merged through PR #55 (`c7e467e`). The latest client hardening separates signed-out / loading / profile-error / missing-profile states, keeps follow write failures user-visible, fails closed on malformed Firestore data and unknown stored game status, and aligns domestic presentation-master lookup with the shared Japanese-domestic classification.

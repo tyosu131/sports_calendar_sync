@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sports_calendar_sync/data/repositories/competition_membership_repository.dart';
@@ -5,6 +7,7 @@ import 'package:sports_calendar_sync/data/repositories/team_repository.dart';
 import 'package:sports_calendar_sync/data/services/competition_team_listing.dart';
 import 'package:sports_calendar_sync/domain/models/competition_season_membership.dart';
 import 'package:sports_calendar_sync/domain/models/sport.dart';
+import 'package:sports_calendar_sync/domain/policies/competition_season_membership_policy.dart';
 import 'package:sports_calendar_sync/domain/models/team.dart';
 
 class _FakeMembershipRepository implements CompetitionMembershipRepository {
@@ -216,7 +219,7 @@ void main() {
     () async {
       final service = CompetitionTeamListingService(
         teamRepository: _MismatchedLegacyRepository(),
-        membershipRepository: SampleCompetitionMembershipRepository(),
+        membershipRepository: _FakeMembershipRepository(const {}),
       );
 
       final result = await service.listTeams('football_j1');
@@ -239,15 +242,86 @@ void main() {
     },
   );
 
-  test('sample repository exposes J2/J3 special membership only', () async {
+  test('sample repository exposes reviewed memberships only', () async {
     final repo = SampleCompetitionMembershipRepository();
     final special = await repo.findReadableMembershipForCompetition(
       'football_j2_j3_special',
     );
     expect(special, isNotNull);
+    for (final key in ['football_j1', 'football_j2', 'football_j3']) {
+      final membership = await repo.findReadableMembershipForCompetition(key);
+      expect(membership?.competitionSeasonKey, '${key}_2026_27');
+      expect(membership?.membershipType, 'league');
+      expect(teamIdsForMembership(membership!), hasLength(20));
+    }
     expect(
-      await repo.findReadableMembershipForCompetition('football_j1'),
+      await repo.findReadableMembershipForCompetition('football_premier'),
       isNull,
     );
+    expect(
+      await repo.findReadableMembershipForCompetition('baseball_npb'),
+      isNull,
+    );
+  });
+
+  test('2026/27 J.LEAGUE divisions do not share a club', () {
+    final owners = <String, String>{};
+    for (final membership in SampleCompetitionMembershipRepository.all) {
+      if (membership.membershipType != 'league') continue;
+      for (final id in teamIdsForMembership(membership)) {
+        expect(
+          owners[id],
+          isNull,
+          reason: '$id is in ${owners[id]} and ${membership.competitionKey}',
+        );
+        owners[id] = membership.competitionKey;
+      }
+    }
+    expect(owners, hasLength(60));
+  });
+
+  test('sample 2026/27 lists match the functions seed data', () {
+    final source = File(
+      'functions/scripts/data/competitionSeasonMemberships.js',
+    ).readAsStringSync();
+    for (final division in ['J1', 'J2', 'J3']) {
+      final match = RegExp(
+        'const JLEAGUE_2026_27_${division}_TEAM_IDS = \\[(.*?)\\];',
+        dotAll: true,
+      ).firstMatch(source);
+      expect(match, isNotNull, reason: division);
+      final seedIds = RegExp(
+        "'([a-z0-9_]+)'",
+      ).allMatches(match!.group(1)!).map((m) => m.group(1)).toList();
+      final sample = SampleCompetitionMembershipRepository.all.singleWhere(
+        (item) =>
+            item.competitionSeasonKey ==
+            'football_${division.toLowerCase()}_2026_27',
+      );
+      expect(sample.memberTeamIds, seedIds, reason: division);
+    }
+  });
+
+  test('J2 lists membership clubs, not the team master division', () async {
+    // kataller_toyama keeps team-master competitionKey football_j3 but
+    // plays in J2 for 2026/27; tochigi_sc is the reverse.
+    final service = CompetitionTeamListingService(
+      teamRepository: _FakeTeamRepository([
+        _team('kataller_toyama', 'football_j3'),
+        _team('tochigi_sc', 'football_j2'),
+        _team('vegalta_sendai', 'football_j2'),
+      ]),
+      membershipRepository: SampleCompetitionMembershipRepository(),
+    );
+
+    final j2 = await service.listTeams('football_j2');
+    expect(j2.source, CompetitionTeamListingSource.canonicalSeasonMembership);
+    expect(j2.teams.map((team) => team.id).toSet(), {
+      'kataller_toyama',
+      'vegalta_sendai',
+    });
+
+    final j3 = await service.listTeams('football_j3');
+    expect(j3.teams.map((team) => team.id), ['tochigi_sc']);
   });
 }

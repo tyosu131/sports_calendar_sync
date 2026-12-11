@@ -335,7 +335,12 @@ void main() {
       games: games,
     );
 
-    expect(find.text('Jリーグ'), findsNothing);
+    // League names are not tabs. A GameCard may still show its competition
+    // label (J1リーグ), so scope the check to the tab bar.
+    expect(
+      find.descendant(of: find.byType(TabBar), matching: find.text('J1リーグ')),
+      findsNothing,
+    );
     expect(find.text('NPB'), findsNothing);
     expect(find.text('NBA'), findsNothing);
     expect(find.byType(Image), findsNothing);
