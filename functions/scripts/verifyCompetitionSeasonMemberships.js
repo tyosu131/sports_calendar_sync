@@ -10,12 +10,13 @@
 'use strict';
 
 const {
+  JLEAGUE_2026_27_DIVISION_KEYS,
   competitionSeasonMemberships,
 } = require('./data/competitionSeasonMemberships');
-const { listCompetitionKeys } = require('./data/competitionRegistry');
-const { j1Teams } = require('./data/j1Teams');
-const { j2Teams } = require('./data/j2Teams');
-const { j3Teams } = require('./data/j3Teams');
+const {
+  listCompetitionKeys,
+  listConfirmedTeamIds,
+} = require('./data/competitionRegistry');
 
 const REQUIRED_SEASON_FIELDS = [
   'competitionSeasonKey',
@@ -131,28 +132,6 @@ function formatFailure(failure) {
   return context.length > 0
     ? `${failure.reason} (${context.join(', ')})`
     : failure.reason;
-}
-
-function collectConfirmedTeamIds(teamModules) {
-  const confirmedTeamIds = new Set();
-
-  for (const teams of teamModules) {
-    if (!Array.isArray(teams)) {
-      continue;
-    }
-
-    for (const team of teams) {
-      if (
-        team &&
-        team.status === 'confirmed' &&
-        isNonEmptyString(team.id)
-      ) {
-        confirmedTeamIds.add(team.id);
-      }
-    }
-  }
-
-  return confirmedTeamIds;
 }
 
 function validateModuleShape(failures) {
@@ -620,11 +599,62 @@ function validateSpecial2026SeedabilityApproved(season, failures) {
   }
 }
 
+const JLEAGUE_DIVISION_SIZE = 20;
+
+/**
+ * The three 2026/27 J.LEAGUE divisions are one promotion/relegation set: each
+ * league has 20 clubs and no club may sit in two divisions of the same season.
+ * Runs only when every division key is present in [seasons].
+ */
+function validateJLeague202627Divisions(seasons, failures) {
+  const divisions = JLEAGUE_2026_27_DIVISION_KEYS.map((key) =>
+    seasons.find((season) => season && season.competitionSeasonKey === key)
+  );
+  if (divisions.some((division) => !division)) {
+    return;
+  }
+
+  const ownerByTeamId = new Map();
+  for (const division of divisions) {
+    const competitionSeasonKey = division.competitionSeasonKey;
+    const teamIds = Array.isArray(division.memberTeamIds)
+      ? division.memberTeamIds
+      : [];
+
+    if (division.membershipType !== 'league') {
+      addFailure(failures, 'J.LEAGUE division membershipType must be league.', {
+        competitionSeasonKey,
+      });
+    }
+
+    if (teamIds.length !== JLEAGUE_DIVISION_SIZE) {
+      addFailure(
+        failures,
+        `J.LEAGUE 2026/27 division must list exactly ${JLEAGUE_DIVISION_SIZE} memberTeamIds.`,
+        { competitionSeasonKey }
+      );
+    }
+
+    for (const teamId of teamIds) {
+      const owner = ownerByTeamId.get(teamId);
+      if (owner && owner !== competitionSeasonKey) {
+        addFailure(
+          failures,
+          `teamId must not appear in two J.LEAGUE 2026/27 divisions (also in ${owner}).`,
+          { competitionSeasonKey, teamId }
+        );
+      } else {
+        ownerByTeamId.set(teamId, competitionSeasonKey);
+      }
+    }
+  }
+}
+
 function verifyCompetitionSeasonMemberships(args = {}, options = {}) {
   const failures = [];
   const seasons = options.seasons || validateModuleShape(failures);
   const confirmedTeamIds = options.confirmedTeamIds ||
-    collectConfirmedTeamIds([j1Teams, j2Teams, j3Teams]);
+    listConfirmedTeamIds();
   const knownCompetitionKeys = options.knownCompetitionKeys ||
     KNOWN_COMPETITION_KEYS;
   const counts = {
@@ -649,6 +679,10 @@ function verifyCompetitionSeasonMemberships(args = {}, options = {}) {
       'Requested competitionSeasonKey was not found.',
       { competitionSeasonKey: args.seasonKey }
     );
+  }
+
+  if (!args.seasonKey) {
+    validateJLeague202627Divisions(seasons, failures);
   }
 
   for (const season of targetSeasons) {

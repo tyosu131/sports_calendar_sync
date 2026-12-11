@@ -77,7 +77,9 @@ void _expectTwoDestinations(WidgetTester tester) {
     ['ホーム', 'リーグ'],
   );
   const leagueLabels = {
-    'Jリーグ',
+    'J1リーグ',
+    'J2リーグ',
+    'J3リーグ',
     'プレミアリーグ',
     'NPB',
     'MLB',
@@ -250,8 +252,10 @@ void main() {
         _inPage(HomeSportTabIds.football, find.text('読売ジャイアンツ')),
         findsNothing,
       );
+      // The home page may show J1リーグ on a GameCard; the league row is
+      // only on the リーグ destination.
       expect(
-        _inPage(HomeSportTabIds.football, find.text('Jリーグ')),
+        find.byKey(const ValueKey('sport-league-football_j1')),
         findsNothing,
       );
       expect(tester.getSize(find.byType(TabBar)).width, 390);
@@ -267,7 +271,7 @@ void main() {
       _expectTwoDestinations(tester);
       _expectSelectedIcons(tester, leagues: true);
       expect(
-        _inPage(HomeSportTabIds.football, find.text('Jリーグ')),
+        _inPage(HomeSportTabIds.football, find.text('J1リーグ')),
         findsOneWidget,
       );
       expect(
@@ -277,7 +281,11 @@ void main() {
       expect(_inPage(HomeSportTabIds.football, find.text('NPB')), findsNothing);
       expect(
         _inPage(HomeSportTabIds.football, find.text('J2リーグ')),
-        findsNothing,
+        findsOneWidget,
+      );
+      expect(
+        _inPage(HomeSportTabIds.football, find.text('J3リーグ')),
+        findsOneWidget,
       );
       expect(
         _inPage(HomeSportTabIds.football, find.text('サッカーでフォローしているチームがありません')),
@@ -294,7 +302,7 @@ void main() {
       );
       await tester.pump();
       expect(
-        _inPage(HomeSportTabIds.football, find.text('Jリーグ')),
+        _inPage(HomeSportTabIds.football, find.text('J1リーグ')),
         findsNothing,
       );
       expect(
@@ -306,7 +314,7 @@ void main() {
 
       await _capture(tester, 'football-leagues');
 
-      await tester.tap(_inPage(HomeSportTabIds.football, find.text('Jリーグ')));
+      await tester.tap(_inPage(HomeSportTabIds.football, find.text('J1リーグ')));
       await tester.pumpAndSettle();
       final kashima = find.byKey(
         const ValueKey('league-team-card-kashima_antlers'),
@@ -365,7 +373,7 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(
-        _inPage(HomeSportTabIds.football, find.text('Jリーグ')),
+        _inPage(HomeSportTabIds.football, find.text('J1リーグ')),
         findsOneWidget,
       );
       _expectSelectedIcons(tester, leagues: true);
@@ -378,7 +386,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        _inPage(HomeSportTabIds.football, find.text('Jリーグ')),
+        find.byKey(const ValueKey('sport-league-football_j1')),
         findsNothing,
       );
       expect(
@@ -539,6 +547,17 @@ void main() {
       await tester.ensureVisible(npbRow);
       await tester.tap(npbRow);
       await tester.pumpAndSettle();
+      // All 12 NPB clubs are listed, sorted by Japanese name.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('league-team-card-yomiuri_giants')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(GridView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('league-team-card-yomiuri_giants')),
@@ -555,7 +574,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byTooltip('フォローする').first);
+      final followGiants = find.descendant(
+        of: find.byKey(const ValueKey('league-team-card-yomiuri_giants')),
+        matching: find.byTooltip('フォローする'),
+      );
+      await tester.ensureVisible(followGiants);
+      await tester.pumpAndSettle();
+      await tester.tap(followGiants);
       await tester.pumpAndSettle();
       expect(find.text('Googleでサインイン'), findsOneWidget);
       expect(tester.takeException(), isNull);
