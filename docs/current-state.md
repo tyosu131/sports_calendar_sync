@@ -1,5 +1,12 @@
 # Current State — sports_calendar_sync
 
+## V1.5 production config update (recorded in Issue #57, 2026-10-17)
+
+- Release candidate: `a385fc9` (PR #56 merge). Repository gates PASS on that SHA (main push CI run 38324013251; rerun locally 2026-12-11: Functions test 157/157, validate:config 10/10, `flutter analyze` no issues, `flutter test` 244 passed).
+- Issue #57 records owner-approved deploys from a clean `a385fc9` checkout on 2026-10-17: Firestore rules at 15:03 JST (production then byte-identical to `firestore.rules`, including `competitionSeasonMemberships` public read) and all 11 Functions at 15:09 JST (includes PR #53 calendar-side Japanese names). Indexes were read as current (all 9 repo indexes READY, plus 2 production-only `games` indexes); not deployed.
+- The 2026-09-22 Functions evidence and the "rules unverified" notes in the section below are superseded by that record. This repository did not independently re-query production after 2026-10-17.
+- Remaining V1.5 gate: real-device smoke on `a385fc9`, recorded in Issue #57.
+
 ## V1.5 stabilization and release closure (2026-10-11)
 
 - Repository implementation and stabilization are merged through PR #55 (`c7e467e`). The latest client hardening separates signed-out / loading / profile-error / missing-profile states, keeps follow write failures user-visible, fails closed on malformed Firestore data and unknown stored game status, and aligns domestic presentation-master lookup with the shared Japanese-domestic classification.
