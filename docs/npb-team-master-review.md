@@ -57,8 +57,10 @@ Firestore write, no deploy.
 - In production, the NPB list uses the legacy team-master fallback until the
   membership is seeded, so it shows whatever `/teams` holds with
   `competitionKey == baseball_npb`.
-- The league screen does not yet show Central / Pacific headings; groups are
-  flattened into one list.
+- When the readable membership has two or more `groups`, the league screen
+  shows one heading per group (セントラル・リーグ / パシフィック・リーグ) with its
+  clubs under it. Flat memberships and the legacy fallback keep the plain grid,
+  so NPB shows headings only after `baseball_npb_2026` is approved and seeded.
 
 ## Checks
 

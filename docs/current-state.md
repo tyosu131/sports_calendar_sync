@@ -4,6 +4,7 @@
 
 - `baseball_npb` team master (12 clubs from the NPB official team index, no provider IDs or logos) and `baseball_npb_2026` Central / Pacific membership (`review`, `seedable: false`) are added to local data. Nothing is written to production.
 - Seed / verify membership scripts now accept confirmed team IDs from every registered competition.
+- League screens show a heading per membership group when a readable membership has two or more groups (NPB: セ / パ after seeding).
 - See [NPB team master review](npb-team-master-review.md). No baseball provider is chosen yet.
 
 ## J.LEAGUE 2026/27 divisions (2026-12-11, branch only)

@@ -144,6 +144,74 @@ void main() {
     expect(result.teams.map((team) => team.id), ['kashima_antlers']);
   });
 
+  test('grouped membership returns one section per group', () async {
+    const membership = CompetitionSeasonMembership(
+      competitionSeasonKey: 'baseball_npb_2026',
+      competitionKey: 'baseball_npb',
+      seasonYear: 2026,
+      displayNameJa: 'NPB',
+      membershipType: 'league',
+      status: 'seedable',
+      seedable: true,
+      groups: [
+        CompetitionSeasonMembershipGroup(
+          groupKey: 'central',
+          displayNameJa: 'セントラル・リーグ',
+          teamIds: ['yomiuri_giants', 'hanshin_tigers'],
+        ),
+        CompetitionSeasonMembershipGroup(
+          groupKey: 'pacific',
+          displayNameJa: 'パシフィック・リーグ',
+          teamIds: ['orix_buffaloes'],
+        ),
+      ],
+    );
+    final service = CompetitionTeamListingService(
+      teamRepository: _FakeTeamRepository([
+        _team('yomiuri_giants', 'baseball_npb'),
+        _team('hanshin_tigers', 'baseball_npb'),
+        _team('orix_buffaloes', 'baseball_npb'),
+      ]),
+      membershipRepository: _FakeMembershipRepository({
+        'baseball_npb': membership,
+      }),
+    );
+
+    final result = await service.listTeams('baseball_npb');
+    expect(result.teams, hasLength(3));
+    expect(result.sections.map((section) => section.groupKey), [
+      'central',
+      'pacific',
+    ]);
+    expect(result.sections.first.teams.map((team) => team.id), [
+      'hanshin_tigers',
+      'yomiuri_giants',
+    ]);
+    expect(result.sections.last.teams.single.id, 'orix_buffaloes');
+  });
+
+  test('flat membership and legacy fallback have no sections', () async {
+    final service = CompetitionTeamListingService(
+      teamRepository: _FakeTeamRepository([
+        _team('kashima_antlers', 'football_j1'),
+      ]),
+      membershipRepository: _FakeMembershipRepository({
+        'football_j1': const CompetitionSeasonMembership(
+          competitionSeasonKey: 'football_j1_2026',
+          competitionKey: 'football_j1',
+          seasonYear: 2026,
+          displayNameJa: 'J1',
+          membershipType: 'league',
+          status: 'approved',
+          seedable: true,
+          memberTeamIds: ['kashima_antlers'],
+        ),
+      }),
+    );
+    expect((await service.listTeams('football_j1')).sections, isEmpty);
+    expect((await service.listTeams('baseball_npb')).sections, isEmpty);
+  });
+
   test('same team id may appear in multiple competition memberships', () async {
     const shared = 'arsenal';
     final repo = _FakeMembershipRepository({
