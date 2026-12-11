@@ -525,9 +525,10 @@ function validateSpecial2026SeedabilityApproved(season, failures) {
   }
 }
 
-function validateSeasons({ seasonKey }) {
+function validateSeasons({ seasonKey, seasons: overrideSeasons } = {}) {
   const failures = [];
-  const seasons = validateModuleShape(failures);
+  // `seasons` lets tests check data that is not in the repository yet.
+  const seasons = overrideSeasons ?? validateModuleShape(failures);
   const confirmedTeamIds = collectConfirmedTeamIds();
 
   validateUniqueSeasonKeys(seasons, failures);

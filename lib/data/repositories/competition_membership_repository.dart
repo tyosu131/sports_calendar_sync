@@ -61,6 +61,8 @@ class FirestoreCompetitionMembershipRepository
 /// The 2026/27 J.LEAGUE division lists are copied from
 /// `functions/scripts/data/competitionSeasonMemberships.js`; a test keeps the
 /// two in step. Only clubs present in the sample team repository are shown.
+/// The functions data keeps them as `review` until a human approves seeding;
+/// the sample previews them in their approved, readable state.
 class SampleCompetitionMembershipRepository
     implements CompetitionMembershipRepository {
   static const _memberships = <CompetitionSeasonMembership>[

@@ -2,7 +2,7 @@
 
 ## J.LEAGUE 2026/27 divisions (2026-12-11, branch only)
 
-- Canonical memberships `football_j1_2026_27` / `football_j2_2026_27` / `football_j3_2026_27` (20 clubs each, from the J.LEAGUE official 2026/27 player directory) are added to local seed data. Not seeded to production.
+- Canonical memberships `football_j1_2026_27` / `football_j2_2026_27` / `football_j3_2026_27` (20 clubs each, from the J.LEAGUE official 2026/27 player directory) are added to local seed data as `review` / `seedable: false`. They become seedable only after human approval. Not seeded to production.
 - `SportsRegistry` adds J2リーグ / J3リーグ under サッカー; J1's registry label is now J1リーグ. Until the memberships are seeded, J1 / J2 / J3 lists use the legacy team-master fallback.
 - See [J.LEAGUE 2026/27 membership review](jleague-2026-27-membership-review.md). Real-device confirmation is pending.
 

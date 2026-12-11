@@ -197,8 +197,10 @@ function jleague202627Division(competitionKey, displayNameJa, teamIds) {
     source: JLEAGUE_2026_27_SOURCE,
     memberTeamIds: teamIds,
     teamIdStatuses: confirmedStatuses(teamIds),
-    status: 'seedable',
-    seedable: true,
+    // All-Sports Season Rollover Policy: new seasons start as review and
+    // become seedable only after human approval.
+    status: 'review',
+    seedable: false,
   };
 }
 

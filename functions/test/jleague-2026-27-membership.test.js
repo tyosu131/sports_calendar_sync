@@ -125,15 +125,29 @@ test('verify rejects a 2026/27 division that is not 20 clubs', () => {
   );
 });
 
-test('seed preparation accepts flat memberships as write candidates', () => {
+test('2026/27 divisions stay review until a human approves them', () => {
   const { failures, profiles } = validateSeasons({ seasonKey: null });
   assert.deepEqual(failures, []);
-  const candidates = profiles
-    .filter(isWriteCandidate)
-    .map((profile) => profile.season.competitionSeasonKey);
   for (const key of JLEAGUE_2026_27_DIVISION_KEYS) {
-    assert.ok(candidates.includes(key), `${key} must be a write candidate`);
+    const membership = division(key);
+    assert.equal(membership.status, 'review');
+    assert.equal(membership.seedable, false);
+    const profile = profiles.find(
+      (candidate) => candidate.season.competitionSeasonKey === key,
+    );
+    assert.ok(profile, `${key} must pass seed validation`);
+    assert.equal(isWriteCandidate(profile), false, `${key} must not be written yet`);
   }
+});
+
+test('seed preparation accepts flat memberships once approved', () => {
+  const approved = { ...division('football_j1_2026_27'), status: 'seedable', seedable: true };
+  const { failures, profiles } = validateSeasons({
+    seasonKey: null,
+    seasons: [approved],
+  });
+  assert.deepEqual(failures, []);
+  assert.equal(profiles.filter(isWriteCandidate).length, 1);
 });
 
 test('seed payload writes exactly one membership shape', () => {

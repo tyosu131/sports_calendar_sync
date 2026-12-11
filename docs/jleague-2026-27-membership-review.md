@@ -32,7 +32,9 @@ separate memberships.
 - Shape is `memberTeamIds` (no groups).
 - Every ID is a `confirmed` row in `j1Teams.js` / `j2Teams.js` /
   `j3Teams.js`. All 60 confirmed J.LEAGUE team-master rows appear exactly once.
-- `status: seedable`, `seedable: true`.
+- `status: review`, `seedable: false`, per the All-Sports Season Rollover
+  Policy in `docs/current-state.md`: a new season becomes seedable only after
+  human approval.
 
 ### Abbreviation mapping (official directory label → stable team ID)
 
@@ -108,7 +110,8 @@ membership.
 1. Confirm production `/teams/{id}` contains all 60 IDs
    (`npm --prefix functions run verify:teams` per competition, or a read-only
    check).
-2. Seed memberships, one at a time, after approval:
+2. After approval, change the three entries to `status: seedable`,
+   `seedable: true` in a reviewed commit, then seed them one at a time:
    `node functions/scripts/seedCompetitionSeasonMemberships.js --write --season football_j1_2026_27`
    (then `football_j2_2026_27`, `football_j3_2026_27`).
 3. Confirm production rules allow client read of `competitionSeasonMemberships`
