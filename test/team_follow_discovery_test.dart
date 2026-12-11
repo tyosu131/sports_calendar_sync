@@ -236,13 +236,22 @@ void main() {
     );
     expect(find.text('チーム名で検索...'), findsOneWidget);
     expect(find.text('リーグを検索'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('team-search-page-baseball')),
-        matching: find.text('Yomiuri Giants'),
-      ),
-      findsOneWidget,
+    // All 12 NPB clubs are listed, sorted by Japanese name.
+    final giants = find.descendant(
+      of: find.byKey(const ValueKey('team-search-page-baseball')),
+      matching: find.text('Yomiuri Giants'),
     );
+    await tester.scrollUntilVisible(
+      giants,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('team-search-page-baseball')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(giants, findsOneWidget);
     expect(find.text('Giants'), findsNothing);
     expect(find.text('Y'), findsNothing);
     expect(

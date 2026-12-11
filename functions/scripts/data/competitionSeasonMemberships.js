@@ -33,6 +33,11 @@
  * @property {boolean} seedable
  */
 
+const {
+  NPB_CENTRAL_TEAM_IDS,
+  NPB_PACIFIC_TEAM_IDS,
+} = require('./npbTeams');
+
 const jLeagueMembershipScaffolds = [
   {
     competitionSeasonKey: 'football_j2_membership_tbd',
@@ -211,6 +216,47 @@ const JLEAGUE_2026_27_DIVISION_KEYS = [
   'football_j3_2026_27',
 ];
 
+/**
+ * NPB 2026 first-team season: six Central and six Pacific clubs.
+ * Source: NPB official 2026 final standings and team index.
+ * Starts as review per the All-Sports Season Rollover Policy.
+ */
+const NPB_2026_SEASON_KEY = 'baseball_npb_2026';
+
+const npb2026Membership = {
+  competitionSeasonKey: NPB_2026_SEASON_KEY,
+  seasonYear: 2026,
+  competitionKey: 'baseball_npb',
+  displayNameJa: '2026年度 セ・パ公式戦',
+  membershipType: 'league',
+  source: {
+    official: [
+      'https://npb.jp/bis/eng/2026/stats/std_c.html',
+      'https://npb.jp/bis/eng/2026/stats/std_p.html',
+      'https://npb.jp/teams/',
+    ],
+    reviewDocument: 'docs/npb-team-master-review.md',
+  },
+  groups: [
+    {
+      groupKey: 'central',
+      displayNameJa: 'セントラル・リーグ',
+      teamIds: NPB_CENTRAL_TEAM_IDS,
+    },
+    {
+      groupKey: 'pacific',
+      displayNameJa: 'パシフィック・リーグ',
+      teamIds: NPB_PACIFIC_TEAM_IDS,
+    },
+  ],
+  teamIdStatuses: confirmedStatuses([
+    ...NPB_CENTRAL_TEAM_IDS,
+    ...NPB_PACIFIC_TEAM_IDS,
+  ]),
+  status: 'review',
+  seedable: false,
+};
+
 const competitionSeasonMemberships = [
   {
     competitionSeasonKey: 'football_j2_j3_2026_hyakunen',
@@ -309,7 +355,7 @@ const competitionSeasonMemberships = [
     'football_j3',
     '2026/27 明治安田Ｊ３リーグ',
     JLEAGUE_2026_27_J3_TEAM_IDS,
-  ),
+  ),  npb2026Membership,
 ];
 
 function listCompetitionSeasonMembershipKeys() {
@@ -321,6 +367,7 @@ function listCompetitionSeasonMembershipKeys() {
 
 module.exports = {
   JLEAGUE_2026_27_DIVISION_KEYS,
+  NPB_2026_SEASON_KEY,
   competitionSeasonMemberships,
   jLeagueMembershipScaffolds,
   listCompetitionSeasonMembershipKeys,

@@ -547,6 +547,17 @@ void main() {
       await tester.ensureVisible(npbRow);
       await tester.tap(npbRow);
       await tester.pumpAndSettle();
+      // All 12 NPB clubs are listed, sorted by Japanese name.
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('league-team-card-yomiuri_giants')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(GridView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('league-team-card-yomiuri_giants')),
@@ -563,7 +574,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.byTooltip('フォローする').first);
+      final followGiants = find.descendant(
+        of: find.byKey(const ValueKey('league-team-card-yomiuri_giants')),
+        matching: find.byTooltip('フォローする'),
+      );
+      await tester.ensureVisible(followGiants);
+      await tester.pumpAndSettle();
+      await tester.tap(followGiants);
       await tester.pumpAndSettle();
       expect(find.text('Googleでサインイン'), findsOneWidget);
       expect(tester.takeException(), isNull);

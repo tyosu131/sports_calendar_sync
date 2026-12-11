@@ -13,10 +13,10 @@ const {
   JLEAGUE_2026_27_DIVISION_KEYS,
   competitionSeasonMemberships,
 } = require('./data/competitionSeasonMemberships');
-const { listCompetitionKeys } = require('./data/competitionRegistry');
-const { j1Teams } = require('./data/j1Teams');
-const { j2Teams } = require('./data/j2Teams');
-const { j3Teams } = require('./data/j3Teams');
+const {
+  listCompetitionKeys,
+  listConfirmedTeamIds,
+} = require('./data/competitionRegistry');
 
 const REQUIRED_SEASON_FIELDS = [
   'competitionSeasonKey',
@@ -132,28 +132,6 @@ function formatFailure(failure) {
   return context.length > 0
     ? `${failure.reason} (${context.join(', ')})`
     : failure.reason;
-}
-
-function collectConfirmedTeamIds(teamModules) {
-  const confirmedTeamIds = new Set();
-
-  for (const teams of teamModules) {
-    if (!Array.isArray(teams)) {
-      continue;
-    }
-
-    for (const team of teams) {
-      if (
-        team &&
-        team.status === 'confirmed' &&
-        isNonEmptyString(team.id)
-      ) {
-        confirmedTeamIds.add(team.id);
-      }
-    }
-  }
-
-  return confirmedTeamIds;
 }
 
 function validateModuleShape(failures) {
@@ -676,7 +654,7 @@ function verifyCompetitionSeasonMemberships(args = {}, options = {}) {
   const failures = [];
   const seasons = options.seasons || validateModuleShape(failures);
   const confirmedTeamIds = options.confirmedTeamIds ||
-    collectConfirmedTeamIds([j1Teams, j2Teams, j3Teams]);
+    listConfirmedTeamIds();
   const knownCompetitionKeys = options.knownCompetitionKeys ||
     KNOWN_COMPETITION_KEYS;
   const counts = {

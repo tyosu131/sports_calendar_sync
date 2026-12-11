@@ -16,9 +16,7 @@
 const {
   competitionSeasonMemberships,
 } = require('./data/competitionSeasonMemberships');
-const { j1Teams } = require('./data/j1Teams');
-const { j2Teams } = require('./data/j2Teams');
-const { j3Teams } = require('./data/j3Teams');
+const { listConfirmedTeamIds } = require('./data/competitionRegistry');
 
 const REQUIRED_SEASON_FIELDS = [
   'competitionSeasonKey',
@@ -135,25 +133,9 @@ function formatFailure(failure) {
 }
 
 function collectConfirmedTeamIds() {
-  const confirmedTeamIds = new Set();
-
-  for (const teams of [j1Teams, j2Teams, j3Teams]) {
-    if (!Array.isArray(teams)) {
-      continue;
-    }
-
-    for (const team of teams) {
-      if (
-        team &&
-        team.status === 'confirmed' &&
-        isNonEmptyString(team.id)
-      ) {
-        confirmedTeamIds.add(team.id);
-      }
-    }
-  }
-
-  return confirmedTeamIds;
+  // Every registered competition's team master, not only J.LEAGUE, so other
+  // sports' memberships can reference their own confirmed teams.
+  return listConfirmedTeamIds();
 }
 
 function validateModuleShape(failures) {

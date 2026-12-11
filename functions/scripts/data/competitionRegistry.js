@@ -45,6 +45,15 @@ const {
   premierTeams,
   premierTeamsTodo,
 } = require('./premierTeams');
+const {
+  NPB_COMPETITION_KEY,
+  NPB_LEAGUE_ID,
+  NPB_COUNTRY,
+  NPB_DATA_SOURCE_KEY,
+  NPB_SPORT_TYPE,
+  npbTeams,
+  npbTeamsTodo,
+} = require('./npbTeams');
 
 const competitionTeamDataByKey = {
   [J1_COMPETITION_KEY]: {
@@ -108,6 +117,22 @@ const competitionTeamDataByKey = {
     teams: premierTeams,
     teamsTodo: premierTeamsTodo,
   },
+  [NPB_COMPETITION_KEY]: {
+    competition: {
+      competitionKey: NPB_COMPETITION_KEY,
+      leagueId: NPB_LEAGUE_ID,
+      displayNameJa: 'NPB',
+      displayNameEn: 'Nippon Professional Baseball',
+      sportCategory: 'baseball',
+      sportType: NPB_SPORT_TYPE,
+      country: NPB_COUNTRY,
+      dataSourceKey: NPB_DATA_SOURCE_KEY,
+      // No provider is chosen, so provider IDs and logos are not required.
+      requiredTeamFields: [],
+    },
+    teams: npbTeams,
+    teamsTodo: npbTeamsTodo,
+  },
 };
 
 function getCompetitionTeamData(competitionKey) {
@@ -120,6 +145,19 @@ function getCompetitionTeamData(competitionKey) {
   return data;
 }
 
+/** Every confirmed team ID across all registered competitions. */
+function listConfirmedTeamIds() {
+  const ids = new Set();
+  for (const { teams } of Object.values(competitionTeamDataByKey)) {
+    for (const team of teams) {
+      if (team && team.status === 'confirmed' && typeof team.id === 'string' && team.id.trim()) {
+        ids.add(team.id);
+      }
+    }
+  }
+  return ids;
+}
+
 function listCompetitionKeys() {
   return Object.keys(competitionTeamDataByKey);
 }
@@ -127,4 +165,5 @@ function listCompetitionKeys() {
 module.exports = {
   getCompetitionTeamData,
   listCompetitionKeys,
+  listConfirmedTeamIds,
 };

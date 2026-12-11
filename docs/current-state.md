@@ -1,5 +1,11 @@
 # Current State — sports_calendar_sync
 
+## NPB team master and 2026 membership (2026-12-11, branch only)
+
+- `baseball_npb` team master (12 clubs from the NPB official team index, no provider IDs or logos) and `baseball_npb_2026` Central / Pacific membership (`review`, `seedable: false`) are added to local data. Nothing is written to production.
+- Seed / verify membership scripts now accept confirmed team IDs from every registered competition.
+- See [NPB team master review](npb-team-master-review.md). No baseball provider is chosen yet.
+
 ## J.LEAGUE 2026/27 divisions (2026-12-11, branch only)
 
 - Canonical memberships `football_j1_2026_27` / `football_j2_2026_27` / `football_j3_2026_27` (20 clubs each, from the J.LEAGUE official 2026/27 player directory) are added to local seed data as `review` / `seedable: false`. They become seedable only after human approval. Not seeded to production.
