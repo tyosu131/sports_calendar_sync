@@ -1,5 +1,22 @@
 # Current State — sports_calendar_sync
 
+## V1.6 candidate: date-aware API-SPORTS season selection (2026-12-11, branch only)
+
+Server code only. Not deployed. Production `scheduledSyncFootball` runs the
+GOAL pipeline (`syncGoalV1`), not `syncFootball`, so nothing in production
+changes.
+
+- `findCompetitionSeasonProfileForLeague` used to return the first profile for
+  a league regardless of date, so a later sync would have reused the 2026
+  special league (ended 2026-06-07). It now returns a profile only when its
+  window covers the sync date as a Japan calendar date (inclusive), and
+  returns nothing when no window or more than one window covers it.
+- No 2026/27 J1 profile was added: its API-SPORTS season value is not
+  confirmed in this repository. Until one is added, API-SPORTS J1 sync skips
+  with an explicit log line.
+- Profile data (`competitionSeasons.ts` / `scripts/data/competitionSeasons.js`)
+  is unchanged.
+
 ## V1.6 candidate: Schedule compact short names (2026-12-11, branch only)
 
 In-app presentation only. Not merged to main while V1.5 smoke is pending. No

@@ -33,21 +33,44 @@ export const competitionSeasonProfiles: CompetitionSeasonProfile[] = [
   },
 ];
 
-export function findCompetitionSeasonProfileForLeague(params: {
-  competitionKey?: string;
-  externalLeagueId?: number;
-}): CompetitionSeasonProfile | undefined {
+/**
+ * Returns the profile for a league whose season window covers `now`.
+ *
+ * The window is compared as a Japan calendar date (inclusive), because the
+ * profile dates are J.League schedule dates. When no profile covers the date
+ * the result is `undefined`: sync must skip rather than fall back to an ended
+ * or not-yet-started season (for example the 2026 special league after
+ * 2026-06-07). A competition with two overlapping windows is a data error and
+ * also returns `undefined`.
+ */
+export function findCompetitionSeasonProfileForLeague(
+  params: {
+    competitionKey?: string;
+    externalLeagueId?: number;
+  },
+  now: Date = new Date(),
+  profiles: readonly CompetitionSeasonProfile[] = competitionSeasonProfiles
+): CompetitionSeasonProfile | undefined {
   if (params.competitionKey === undefined && params.externalLeagueId === undefined) {
     return undefined;
   }
 
-  return competitionSeasonProfiles.find((profile) => {
+  const today = japanCalendarDate(now);
+  const matches = profiles.filter((profile) => {
     const competitionKeyMatches =
       params.competitionKey === undefined ||
       profile.competitionKey === params.competitionKey;
     const externalLeagueIdMatches =
       params.externalLeagueId === undefined ||
       profile.externalLeagueId === params.externalLeagueId;
-    return competitionKeyMatches && externalLeagueIdMatches;
+    return competitionKeyMatches && externalLeagueIdMatches &&
+      profile.startDate <= today && today <= profile.endDate;
   });
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+/** YYYY-MM-DD in Asia/Tokyo (UTC+9, no daylight saving). */
+export function japanCalendarDate(now: Date): string {
+  if (Number.isNaN(now.getTime())) throw new Error("Invalid sync date");
+  return new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
