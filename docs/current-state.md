@@ -1,5 +1,27 @@
 # Current State — sports_calendar_sync
 
+## V1.6 candidate: Schedule compact short names (2026-12-11, branch only)
+
+In-app presentation only. Not merged to main while V1.5 smoke is pending. No
+deploy, no Firestore write, no provider sync, no calendar-output change.
+
+- The compact month-grid marker on Schedule (`home/away`, 9px) now uses the
+  J.League official short name for Japanese domestic football, e.g.
+  「川崎Ｆ/浦和」 instead of an ellipsized 「川崎フロンターレ/浦…」.
+- Source: J.League official standings pages
+  (`https://www.jleague.jp/{j1,j2,j3}/standings/`), checked 2026-12-11. All 60
+  J1/J2/J3 clubs are stored in `functions/scripts/data/jleagueShortNames.js`,
+  keyed by canonical team id, with full/half width kept as printed there.
+- `generateTeamPresentation.js` emits `shortNameJa` into both catalogs and
+  fails generation when a J.League club has none. Overseas entries keep an
+  empty value; no abbreviation is invented (Arsenal stays `Arsenal`, NPB stays
+  the full name).
+- `shortNameJa` is not a matching alias, not a search keyword, not written to
+  Firestore and not used by ICS / Google Calendar output. Other screens
+  (GameCard, league cards, team detail, wide Schedule preview) are unchanged.
+- Real-device confirmation is pending (see the V1.6 smoke list kept outside
+  the repository).
+
 ## V1.5 stabilization and release closure (2026-10-11)
 
 - Repository implementation and stabilization are merged through PR #55 (`c7e467e`). The latest client hardening separates signed-out / loading / profile-error / missing-profile states, keeps follow write failures user-visible, fails closed on malformed Firestore data and unknown stored game status, and aligns domestic presentation-master lookup with the shared Japanese-domestic classification.

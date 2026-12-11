@@ -498,8 +498,8 @@ class _CompactGameLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final home = teamDisplayNames.homeName(game);
-    final away = teamDisplayNames.awayName(game);
+    final home = teamDisplayNames.compactHomeName(game);
+    final away = teamDisplayNames.compactAwayName(game);
     final marker = '$home/$away';
     final meta = _compactMeta(game);
     return Column(
