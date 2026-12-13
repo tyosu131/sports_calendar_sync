@@ -67,6 +67,8 @@ Recommended next implementation after this roadmap:
 
 Baseball should get its own adapter and status mapping because innings, suspended/resumed games, doubleheaders, and probable pitchers differ from football.
 
+Status (2026-12-11, branch): `baseball_npb` team master and `baseball_npb_2026` membership (review) added; see [npb-team-master-review.md](npb-team-master-review.md). Provider, adapter and status mapping are still open.
+
 ## Phase 3: Basketball Foundation
 
 - `basketball_bleague`

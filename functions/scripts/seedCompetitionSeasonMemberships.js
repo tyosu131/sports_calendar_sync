@@ -16,9 +16,7 @@
 const {
   competitionSeasonMemberships,
 } = require('./data/competitionSeasonMemberships');
-const { j1Teams } = require('./data/j1Teams');
-const { j2Teams } = require('./data/j2Teams');
-const { j3Teams } = require('./data/j3Teams');
+const { listConfirmedTeamIds } = require('./data/competitionRegistry');
 
 const REQUIRED_SEASON_FIELDS = [
   'competitionSeasonKey',
@@ -135,25 +133,9 @@ function formatFailure(failure) {
 }
 
 function collectConfirmedTeamIds() {
-  const confirmedTeamIds = new Set();
-
-  for (const teams of [j1Teams, j2Teams, j3Teams]) {
-    if (!Array.isArray(teams)) {
-      continue;
-    }
-
-    for (const team of teams) {
-      if (
-        team &&
-        team.status === 'confirmed' &&
-        isNonEmptyString(team.id)
-      ) {
-        confirmedTeamIds.add(team.id);
-      }
-    }
-  }
-
-  return confirmedTeamIds;
+  // Every registered competition's team master, not only J.LEAGUE, so other
+  // sports' memberships can reference their own confirmed teams.
+  return listConfirmedTeamIds();
 }
 
 function validateModuleShape(failures) {
@@ -277,6 +259,68 @@ function validateGroups(season, failures) {
     teamIds: [],
   };
 
+  const hasGroups = Object.prototype.hasOwnProperty.call(season, 'groups');
+  const hasMemberTeamIds = Object.prototype.hasOwnProperty.call(
+    season,
+    'memberTeamIds'
+  );
+
+  if (hasGroups && hasMemberTeamIds) {
+    addFailure(
+      failures,
+      'Membership must use either groups or memberTeamIds, not both.',
+      { competitionSeasonKey }
+    );
+    return result;
+  }
+
+  const seenGroupKeys = new Set();
+  const seenTeamIds = new Set();
+
+  if (hasMemberTeamIds) {
+    if (!Array.isArray(season.memberTeamIds)) {
+      addFailure(
+        failures,
+        'memberTeamIds must be an array.',
+        { competitionSeasonKey }
+      );
+      return result;
+    }
+
+    if (season.memberTeamIds.length === 0) {
+      addFailure(
+        failures,
+        'memberTeamIds must not be empty.',
+        { competitionSeasonKey }
+      );
+    }
+
+    for (const teamId of season.memberTeamIds) {
+      result.teamIds.push(teamId);
+
+      if (!isNonEmptyString(teamId)) {
+        addFailure(
+          failures,
+          'teamId must be a non-empty string.',
+          { competitionSeasonKey }
+        );
+        continue;
+      }
+
+      if (seenTeamIds.has(teamId)) {
+        addFailure(
+          failures,
+          'teamId must not be duplicated within the same competitionSeasonKey.',
+          { competitionSeasonKey, teamId }
+        );
+      } else {
+        seenTeamIds.add(teamId);
+      }
+    }
+
+    return result;
+  }
+
   if (!Array.isArray(season.groups)) {
     addFailure(
       failures,
@@ -287,8 +331,6 @@ function validateGroups(season, failures) {
   }
 
   result.groupCount = season.groups.length;
-  const seenGroupKeys = new Set();
-  const seenTeamIds = new Set();
 
   for (const group of season.groups) {
     const groupKey = group && group.groupKey;
@@ -385,7 +427,7 @@ function validateTeamIdStatuses(
     if (!Object.prototype.hasOwnProperty.call(teamIdStatuses, teamId)) {
       addFailure(
         failures,
-        'Every group teamId must exist in teamIdStatuses.',
+        'Every membership teamId must exist in teamIdStatuses.',
         { competitionSeasonKey, teamId }
       );
     }
@@ -395,7 +437,7 @@ function validateTeamIdStatuses(
     if (!teamIdSet.has(teamId)) {
       addFailure(
         failures,
-        'Every teamIdStatuses teamId must exist in a group.',
+        'Every teamIdStatuses teamId must exist in the membership.',
         { competitionSeasonKey, teamId }
       );
     }
@@ -465,9 +507,10 @@ function validateSpecial2026SeedabilityApproved(season, failures) {
   }
 }
 
-function validateSeasons({ seasonKey }) {
+function validateSeasons({ seasonKey, seasons: overrideSeasons } = {}) {
   const failures = [];
-  const seasons = validateModuleShape(failures);
+  // `seasons` lets tests check data that is not in the repository yet.
+  const seasons = overrideSeasons ?? validateModuleShape(failures);
   const confirmedTeamIds = collectConfirmedTeamIds();
 
   validateUniqueSeasonKeys(seasons, failures);
@@ -534,6 +577,18 @@ function toFirestoreDoc(profile, admin) {
   const timestamp = admin.firestore.FieldValue.serverTimestamp();
 
   return {
+    ...toMembershipPayload(season),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+}
+
+/**
+ * Firestore fields for one membership, without timestamps. Exactly one of
+ * `groups` / `memberTeamIds` is written; Firestore rejects undefined values.
+ */
+function toMembershipPayload(season) {
+  const payload = {
     competitionSeasonKey: season.competitionSeasonKey,
     seasonYear: season.seasonYear,
     competitionKey: season.competitionKey,
@@ -542,11 +597,16 @@ function toFirestoreDoc(profile, admin) {
     status: season.status,
     seedable: season.seedable,
     source: season.source,
-    groups: season.groups,
     teamIdStatuses: season.teamIdStatuses,
-    createdAt: timestamp,
-    updatedAt: timestamp,
   };
+
+  if (Array.isArray(season.memberTeamIds)) {
+    payload.memberTeamIds = season.memberTeamIds;
+  } else {
+    payload.groups = season.groups;
+  }
+
+  return payload;
 }
 
 async function writeSeasonMemberships(writeCandidates) {
@@ -636,4 +696,12 @@ async function main() {
   process.exit(exitCode);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  isWriteCandidate,
+  toMembershipPayload,
+  validateSeasons,
+};

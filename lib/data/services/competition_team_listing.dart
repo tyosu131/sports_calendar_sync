@@ -1,3 +1,4 @@
+import '../../domain/models/competition_season_membership.dart';
 import '../../domain/models/team.dart';
 import '../../domain/policies/competition_season_membership_policy.dart';
 import '../repositories/competition_membership_repository.dart';
@@ -13,14 +14,33 @@ enum CompetitionTeamListingSource {
   legacyTeamDocumentCompatibility,
 }
 
+/// One heading and its teams, from a membership's `groups` (for example
+/// セントラル・リーグ / パシフィック・リーグ).
+class CompetitionTeamSection {
+  const CompetitionTeamSection({
+    required this.groupKey,
+    required this.displayNameJa,
+    required this.teams,
+  });
+
+  final String groupKey;
+  final String displayNameJa;
+  final List<Team> teams;
+}
+
 class CompetitionTeamListingResult {
   const CompetitionTeamListingResult({
     required this.teams,
     required this.source,
+    this.sections = const [],
   });
 
   final List<Team> teams;
   final CompetitionTeamListingSource source;
+
+  /// Grouped view of [teams]. Empty unless the membership has two or more
+  /// groups; the flat [teams] list stays the source for everything else.
+  final List<CompetitionTeamSection> sections;
 }
 
 /// Resolves teams for one registry competition without treating legacy team
@@ -59,6 +79,7 @@ class CompetitionTeamListingService {
         return CompetitionTeamListingResult(
           teams: ordered,
           source: CompetitionTeamListingSource.canonicalSeasonMembership,
+          sections: _sections(membership.groups, byId),
         );
       }
     }
@@ -72,5 +93,28 @@ class CompetitionTeamListingService {
       teams: scoped,
       source: CompetitionTeamListingSource.legacyTeamDocumentCompatibility,
     );
+  }
+
+  static List<CompetitionTeamSection> _sections(
+    List<CompetitionSeasonMembershipGroup>? groups,
+    Map<String, Team> byId,
+  ) {
+    if (groups == null || groups.length < 2) return const [];
+    final sections = <CompetitionTeamSection>[];
+    for (final group in groups) {
+      final teams = [
+        for (final id in group.teamIds)
+          if (byId.containsKey(id)) byId[id]!,
+      ]..sort((a, b) => a.nameJa.compareTo(b.nameJa));
+      if (teams.isEmpty) continue;
+      sections.add(
+        CompetitionTeamSection(
+          groupKey: group.groupKey,
+          displayNameJa: group.displayNameJa,
+          teams: List.unmodifiable(teams),
+        ),
+      );
+    }
+    return sections.length < 2 ? const [] : List.unmodifiable(sections);
   }
 }

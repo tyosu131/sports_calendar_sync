@@ -106,6 +106,8 @@ void main() {
       expect(result.single.id, 'arsenal');
       expect(repository.queriedCompetitionKeys, [
         'football_j1',
+        'football_j2',
+        'football_j3',
         'football_premier',
       ]);
     },

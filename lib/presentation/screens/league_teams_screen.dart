@@ -6,6 +6,7 @@ import '../../core/config/sports_registry.dart';
 import '../../data/providers/auth_providers.dart';
 import '../../data/providers/game_providers.dart';
 import '../../data/providers/team_providers.dart';
+import '../../data/services/competition_team_listing.dart';
 import '../../domain/models/sport_definition.dart';
 import '../../domain/models/team.dart';
 import '../../domain/policies/league_browse_presentation.dart';
@@ -54,7 +55,19 @@ class LeagueTeamsScreen extends ConsumerWidget {
               onAction: () => context.push('/search'),
             );
           }
-          return _LeagueTeamGrid(definition: definition, teams: teams);
+          // Sections are optional; until they load (or if they fail) the
+          // flat grid is shown.
+          final sections =
+              ref
+                  .watch(teamSectionsByCompetitionProvider(competitionKey))
+                  .asData
+                  ?.value ??
+              const <CompetitionTeamSection>[];
+          return _LeagueTeamGrid(
+            definition: definition,
+            teams: teams,
+            sections: sections,
+          );
         },
       ),
     );
@@ -62,10 +75,24 @@ class LeagueTeamsScreen extends ConsumerWidget {
 }
 
 class _LeagueTeamGrid extends ConsumerWidget {
-  const _LeagueTeamGrid({required this.definition, required this.teams});
+  const _LeagueTeamGrid({
+    required this.definition,
+    required this.teams,
+    this.sections = const [],
+  });
 
   final SportDefinition definition;
   final List<Team> teams;
+
+  /// When two or more, teams are shown under one heading per section.
+  final List<CompetitionTeamSection> sections;
+
+  static const _gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    childAspectRatio: 0.86,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,37 +104,63 @@ class _LeagueTeamGrid extends ConsumerWidget {
     );
     final games = gamesAsync.asData?.value;
 
+    Widget card(Team team) {
+      final isFollowing = session.isFollowing(team.id);
+      final next = games == null
+          ? null
+          : nextMatchForTeam(
+              team,
+              games,
+              competitionContextKey: definition.competitionKey,
+            );
+      return _LeagueTeamCard(
+        team: team,
+        isFollowing: isFollowing,
+        next: next,
+        gamesSettled: gamesAsync.hasValue || gamesAsync.hasError,
+        gamesFailed: gamesAsync.hasError,
+        onTap: () => context.push('/team/${team.id}'),
+        onFollowToggle: () =>
+            toggleFollow(context, ref, session, team.id, team.competitionKey),
+      );
+    }
+
+    if (sections.length >= 2) {
+      final textTheme = Theme.of(context).textTheme;
+      return CustomScrollView(
+        key: ValueKey('league-teams-${definition.competitionKey}'),
+        slivers: [
+          for (final section in sections) ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  section.displayNameJa,
+                  key: ValueKey('league-section-${section.groupKey}'),
+                  style: textTheme.titleSmall,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverGrid.builder(
+                gridDelegate: _gridDelegate,
+                itemCount: section.teams.length,
+                itemBuilder: (context, index) => card(section.teams[index]),
+              ),
+            ),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        ],
+      );
+    }
+
     return GridView.builder(
       key: ValueKey('league-teams-${definition.competitionKey}'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.86,
-      ),
+      gridDelegate: _gridDelegate,
       itemCount: teams.length,
-      itemBuilder: (context, index) {
-        final team = teams[index];
-        final isFollowing = session.isFollowing(team.id);
-        final next = games == null
-            ? null
-            : nextMatchForTeam(
-                team,
-                games,
-                competitionContextKey: definition.competitionKey,
-              );
-        return _LeagueTeamCard(
-          team: team,
-          isFollowing: isFollowing,
-          next: next,
-          gamesSettled: gamesAsync.hasValue || gamesAsync.hasError,
-          gamesFailed: gamesAsync.hasError,
-          onTap: () => context.push('/team/${team.id}'),
-          onFollowToggle: () =>
-              toggleFollow(context, ref, session, team.id, team.competitionKey),
-        );
-      },
+      itemBuilder: (context, index) => card(teams[index]),
     );
   }
 }

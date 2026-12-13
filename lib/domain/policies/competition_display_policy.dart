@@ -13,9 +13,8 @@ class CompetitionDisplayName {
   final String compact;
   final CompetitionDisplayLanguage defaultLanguage;
 
-  String get label => defaultLanguage == CompetitionDisplayLanguage.japanese
-      ? nameJa
-      : nameEn;
+  String get label =>
+      defaultLanguage == CompetitionDisplayLanguage.japanese ? nameJa : nameEn;
 }
 
 /// Presentation metadata for the current V1 competition scope only.
@@ -25,6 +24,18 @@ abstract final class CompetitionDisplayPolicy {
       nameJa: 'J1リーグ',
       nameEn: 'J1 League',
       compact: 'J1',
+      defaultLanguage: CompetitionDisplayLanguage.japanese,
+    ),
+    'football_j2': CompetitionDisplayName(
+      nameJa: 'J2リーグ',
+      nameEn: 'J2 League',
+      compact: 'J2',
+      defaultLanguage: CompetitionDisplayLanguage.japanese,
+    ),
+    'football_j3': CompetitionDisplayName(
+      nameJa: 'J3リーグ',
+      nameEn: 'J3 League',
+      compact: 'J3',
       defaultLanguage: CompetitionDisplayLanguage.japanese,
     ),
     'football_j_league_cup': CompetitionDisplayName(

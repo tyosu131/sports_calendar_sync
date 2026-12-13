@@ -94,7 +94,7 @@ void main() {
     );
     expect(find.text('フォロー中'), findsOneWidget);
     expect(find.text('お気に入り'), findsNothing);
-    expect(find.text('Jリーグ'), findsNothing);
+    expect(find.text('J1リーグ'), findsNothing);
     expect(find.text('プレミアリーグ'), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
     expect(
@@ -160,12 +160,13 @@ void main() {
       ),
       findsNothing,
     );
+    // J2 is a registry competition, so its clubs join football home search.
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('team-search-page-football')),
         matching: find.text('ベガルタ仙台'),
       ),
-      findsNothing,
+      findsOneWidget,
     );
     final kashimaTile = find.widgetWithText(ListTile, '鹿島アントラーズ');
     expect(
@@ -207,7 +208,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('team-search-page-football')),
-        matching: find.text('Jリーグ'),
+        matching: find.text('J1リーグ'),
       ),
       findsOneWidget,
     );
@@ -225,7 +226,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('team-search-page-baseball')),
-        matching: find.text('Jリーグ'),
+        matching: find.text('J1リーグ'),
       ),
       findsNothing,
     );
@@ -235,13 +236,22 @@ void main() {
     );
     expect(find.text('チーム名で検索...'), findsOneWidget);
     expect(find.text('リーグを検索'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('team-search-page-baseball')),
-        matching: find.text('Yomiuri Giants'),
-      ),
-      findsOneWidget,
+    // All 12 NPB clubs are listed, sorted by Japanese name.
+    final giants = find.descendant(
+      of: find.byKey(const ValueKey('team-search-page-baseball')),
+      matching: find.text('Yomiuri Giants'),
     );
+    await tester.scrollUntilVisible(
+      giants,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('team-search-page-baseball')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(giants, findsOneWidget);
     expect(find.text('Giants'), findsNothing);
     expect(find.text('Y'), findsNothing);
     expect(

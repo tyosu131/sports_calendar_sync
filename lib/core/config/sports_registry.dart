@@ -15,8 +15,9 @@ import '../../domain/models/sport_definition.dart';
 /// The same key is stored in Firestore as `competitionKey` (new documents) and
 /// `sportKey` (legacy alias).
 ///
-/// ## Initial 8 competitions
-/// J1 League, Premier League, NPB, MLB, NBA, NFL, NHL, B.League
+/// ## Competitions
+/// J1 League, J2 League, J3 League, Premier League, NPB, MLB, NBA, NFL, NHL,
+/// B.League
 class SportsRegistry {
   SportsRegistry._();
 
@@ -27,10 +28,33 @@ class SportsRegistry {
   static const List<SportDefinition> _definitions = [
     SportDefinition(
       competitionKey: 'football_j1',
-      displayNameJa: 'Jリーグ',
-      displayNameEn: 'J.League',
+      displayNameJa: 'J1リーグ',
+      displayNameEn: 'J1 League',
       sportCategory: 'football',
       sortOrder: 10,
+      enabled: true,
+      dataSourceKey: 'apisports_football',
+      iconAsset: null,
+    ),
+    // J2 / J3 list teams from canonical season membership
+    // (`football_j2_2026_27` / `football_j3_2026_27`). No game sync exists for
+    // them yet, so league rows show clubs without a next match.
+    SportDefinition(
+      competitionKey: 'football_j2',
+      displayNameJa: 'J2リーグ',
+      displayNameEn: 'J2 League',
+      sportCategory: 'football',
+      sortOrder: 12,
+      enabled: true,
+      dataSourceKey: 'apisports_football',
+      iconAsset: null,
+    ),
+    SportDefinition(
+      competitionKey: 'football_j3',
+      displayNameJa: 'J3リーグ',
+      displayNameEn: 'J3 League',
+      sportCategory: 'football',
+      sortOrder: 14,
       enabled: true,
       dataSourceKey: 'apisports_football',
       iconAsset: null,

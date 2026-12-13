@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/sport.dart';
 import '../../domain/models/team.dart';
 import '../../domain/policies/home_sport_navigation.dart';
+import '../services/competition_team_listing.dart';
 import '../services/sport_team_search.dart';
 import 'auth_providers.dart';
 import 'repository_providers.dart';
@@ -34,10 +35,28 @@ final teamsByLeagueProvider = FutureProvider.family<List<Team>, String>((
 /// back to legacy team-master `competitionKey` queries (documented temporary).
 final teamsByCompetitionProvider = FutureProvider.autoDispose
     .family<List<Team>, String>((ref, competitionKey) async {
-      final listing = await ref
+      final listing = await ref.watch(
+        competitionTeamListingProvider(competitionKey).future,
+      );
+      return listing.teams;
+    });
+
+/// Full listing result for one competition, including group sections.
+final competitionTeamListingProvider = FutureProvider.autoDispose
+    .family<CompetitionTeamListingResult, String>((ref, competitionKey) {
+      return ref
           .watch(competitionTeamListingServiceProvider)
           .listTeams(competitionKey);
-      return listing.teams;
+    });
+
+/// Group sections (for example セ・リーグ / パ・リーグ) for one competition.
+/// Empty when the readable membership has no groups.
+final teamSectionsByCompetitionProvider = FutureProvider.autoDispose
+    .family<List<CompetitionTeamSection>, String>((ref, competitionKey) async {
+      final listing = await ref.watch(
+        competitionTeamListingProvider(competitionKey).future,
+      );
+      return listing.sections;
     });
 
 /// A single team by ID.

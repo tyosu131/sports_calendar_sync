@@ -18,7 +18,8 @@
     "verify:j1:teams": "node scripts/verifyJ1Teams.js",
     "seed:teams": "node scripts/seedCompetitionTeams.js",
     "verify:teams": "node scripts/verifyCompetitionTeams.js",
-    "fetch:j1:teams": "node scripts/fetchJ1TeamsFromApiSports.js"
+    "fetch:j1:teams": "node scripts/fetchJ1TeamsFromApiSports.js",
+    "fetch:npb:games": "node scripts/fetchNpbGamesFromApiSports.js"
   },
   "engines": {
     "node": "22"

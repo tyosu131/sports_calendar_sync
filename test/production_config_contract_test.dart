@@ -176,7 +176,7 @@ void main() {
         competitionsForHomeSportTab(
           football,
         ).map((item) => item.competitionKey),
-        ['football_j1', 'football_premier'],
+        ['football_j1', 'football_j2', 'football_j3', 'football_premier'],
       );
       expect(
         SportsRegistry.enabled.map((item) => item.competitionKey),

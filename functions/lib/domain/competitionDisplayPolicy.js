@@ -5,6 +5,8 @@ exports.defaultCompetitionDisplayName = defaultCompetitionDisplayName;
 exports.compactCompetitionDisplayName = compactCompetitionDisplayName;
 const COMPETITIONS = Object.freeze({
     football_j1: { nameJa: "J1リーグ", nameEn: "J1 League", compact: "J1", defaultLanguage: "ja" },
+    football_j2: { nameJa: "J2リーグ", nameEn: "J2 League", compact: "J2", defaultLanguage: "ja" },
+    football_j3: { nameJa: "J3リーグ", nameEn: "J3 League", compact: "J3", defaultLanguage: "ja" },
     football_j_league_cup: {
         nameJa: "ルヴァンカップ", nameEn: "J.League Cup", compact: "ルヴァン", defaultLanguage: "ja",
     },

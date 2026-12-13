@@ -1,5 +1,18 @@
 # Current State — sports_calendar_sync
 
+## NPB team master and 2026 membership (2026-12-11, branch only)
+
+- `baseball_npb` team master (12 clubs from the NPB official team index, no provider IDs or logos) and `baseball_npb_2026` Central / Pacific membership (`review`, `seedable: false`) are added to local data. Nothing is written to production.
+- Seed / verify membership scripts now accept confirmed team IDs from every registered competition.
+- League screens show a heading per membership group when a readable membership has two or more groups (NPB: セ / パ after seeding).
+- See [NPB team master review](npb-team-master-review.md). No baseball provider is chosen yet.
+
+## J.LEAGUE 2026/27 divisions (2026-12-11, branch only)
+
+- Canonical memberships `football_j1_2026_27` / `football_j2_2026_27` / `football_j3_2026_27` (20 clubs each, from the J.LEAGUE official 2026/27 player directory) are added to local seed data as `review` / `seedable: false`. They become seedable only after human approval. Not seeded to production.
+- `SportsRegistry` adds J2リーグ / J3リーグ under サッカー; J1's registry label is now J1リーグ. Until the memberships are seeded, J1 / J2 / J3 lists use the legacy team-master fallback.
+- See [J.LEAGUE 2026/27 membership review](jleague-2026-27-membership-review.md). Real-device confirmation is pending.
+
 ## V1.5 stabilization and release closure (2026-10-11)
 
 - Repository implementation and stabilization are merged through PR #55 (`c7e467e`). The latest client hardening separates signed-out / loading / profile-error / missing-profile states, keeps follow write failures user-visible, fails closed on malformed Firestore data and unknown stored game status, and aligns domestic presentation-master lookup with the shared Japanese-domestic classification.

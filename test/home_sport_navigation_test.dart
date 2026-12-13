@@ -57,7 +57,9 @@ void main() {
       'hockey',
     });
     const leagueLabels = {
-      'Jリーグ',
+      'J1リーグ',
+      'J2リーグ',
+      'J3リーグ',
       'プレミアリーグ',
       'NPB',
       'MLB',
@@ -174,7 +176,9 @@ void main() {
     expect(tabs.skip(1).every(homeTabShowsSportSubNav), isTrue);
 
     const leagueLabels = {
-      'Jリーグ',
+      'J1リーグ',
+      'J2リーグ',
+      'J3リーグ',
       'プレミアリーグ',
       'NPB',
       'MLB',
@@ -205,6 +209,8 @@ void main() {
     ]);
     expect(groups[1].competitions.map((item) => item.competitionKey), [
       'football_j1',
+      'football_j2',
+      'football_j3',
       'football_premier',
     ]);
     expect(groups[2].competitions.map((item) => item.competitionKey), [
@@ -218,7 +224,7 @@ void main() {
       competitionsForSportCategories(const {
         'football',
       }).map((item) => item.competitionKey),
-      ['football_j1', 'football_premier'],
+      ['football_j1', 'football_j2', 'football_j3', 'football_premier'],
     );
     expect(competitionsForSportCategories(const {}), isEmpty);
 
@@ -228,7 +234,7 @@ void main() {
         football,
         '  ',
       ).map((item) => item.competitionKey),
-      ['football_j1', 'football_premier'],
+      ['football_j1', 'football_j2', 'football_j3', 'football_premier'],
     );
     expect(
       filterSportCompetitions(
