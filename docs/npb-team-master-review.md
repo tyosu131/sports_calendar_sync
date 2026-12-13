@@ -79,6 +79,8 @@ Firestore write, no deploy.
 
 ## Not decided yet
 
+- Game data source: see [npb-game-data-source-review.md](npb-game-data-source-review.md) (API-SPORTS recommended, not connected).
+
 - Baseball data provider. `functions/src/utils/timezone.ts` has an unused
   `mapBaseballStatus` whose status codes are not checked against any provider
   document; it should be replaced by a provider-specific mapping once a
