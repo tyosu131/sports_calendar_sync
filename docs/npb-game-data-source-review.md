@@ -65,6 +65,30 @@ sync time. TheSportsDB's names on the league page already line up one to one:
 "Orix Buffaloes" → `orix_buffaloes`, "Yokohama DeNA BayStars" →
 `yokohama_dena_baystars`, and the other ten match the NPB English names.
 
+## Decision and code prepared without a key (2026-12-14)
+
+The owner chose API-SPORTS. Built and tested with synthetic payloads only:
+
+| File | What it does |
+|---|---|
+| `functions/src/providers/apisportsBaseball/apiClient.ts` | Client for `v1.baseball.api-sports.io` (`/leagues`, `/teams`, `/games`). Runtime-validates each item; maps envelope `errors` to `auth` / `plan_restricted` / `rate_limited` / `provider_error` instead of returning an empty list. |
+| `functions/src/providers/apisportsBaseball/statusPolicy.ts` | Candidate status table (`NS`, `IN1`-`IN9`, `IN`, `INTR`, `FT`, `POST`, `SUSP`, `CANC`). `APISPORTS_BASEBALL_STATUS_TABLE_VERIFIED = false` until a real response confirms the codes. `ABD` is left out on purpose (no-game vs called game needs the owner's decision). |
+| `functions/src/providers/apisportsBaseball/teamIdentity.ts` | Explicit provider ID → 12 canonical IDs table, empty until confirmed; validator rejects duplicates and unknown clubs. |
+| `functions/src/adapters/apisportsBaseballAdapter.ts` | Game → `GameDoc`. Doc ID `baseball_npb_<providerGameId>`. Rejects unknown status, unmapped clubs, and a start time without an offset or where `date` and `timestamp` disagree. |
+| `functions/scripts/fetchNpbGamesFromApiSports.js` | Dry run (3 requests, no Firebase). Saves raw JSON outside the repo and prints: league, proposed team table (exact English name only), status codes seen with their long text, doubleheaders, adapter accept/reject counts. |
+
+Run on a machine that can reach the API (no Firestore access needed):
+
+```
+npm --prefix functions ci
+npm --prefix functions run build
+API_SPORTS_KEY=<key> node functions/scripts/fetchNpbGamesFromApiSports.js > npb-dryrun-report.json
+```
+
+If it prints `kind: plan_restricted`, the free plan does not cover the season.
+From the report, the next commit fills the team table, confirms or edits the
+status table and flips the verified flag. A sync pipeline comes after that.
+
 ## Next steps (need the owner's yes)
 
 1. Create an API-SPORTS account and key (free first), and allow this
