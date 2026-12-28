@@ -149,18 +149,27 @@ class GameCard extends StatelessWidget {
             ),
             if (places.isNotEmpty) ...[
               const SizedBox(height: 10),
+              // Flexible so two labels still fit on a narrow screen at large
+              // system text sizes; the label ellipsizes instead of overflowing.
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (places.contains(FollowedFixturePlace.stadium))
-                    const _FollowedPlaceChip(
-                      place: FollowedFixturePlace.stadium,
+                    const Flexible(
+                      child: _FollowedPlaceChip(
+                        place: FollowedFixturePlace.stadium,
+                      ),
                     )
                   else
                     const SizedBox.shrink(),
-                  const Spacer(),
+                  if (places.contains(FollowedFixturePlace.stadium) &&
+                      places.contains(FollowedFixturePlace.travel))
+                    const SizedBox(width: 8),
                   if (places.contains(FollowedFixturePlace.travel))
-                    const _FollowedPlaceChip(
-                      place: FollowedFixturePlace.travel,
+                    const Flexible(
+                      child: _FollowedPlaceChip(
+                        place: FollowedFixturePlace.travel,
+                      ),
                     ),
                 ],
               ),
@@ -397,6 +406,8 @@ class _FollowedPlaceChip extends StatelessWidget {
           ),
           child: Text(
             stadium ? tr('ホーム') : tr('アウェイ'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelMedium?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w700,
