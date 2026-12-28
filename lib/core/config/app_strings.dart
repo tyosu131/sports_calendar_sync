@@ -36,6 +36,7 @@ const _english = <String, String>{
   '格闘技': 'MMA',
   'その他スポーツ': 'Other sports',
   'ホーム': 'Home',
+  'アウェイ': 'Away',
   'リーグ': 'Leagues',
   'スケジュール': 'Schedule',
   'スケジュールを表示': 'Show schedule',

@@ -378,6 +378,8 @@ class _FollowedPlaceChip extends StatelessWidget {
         ? scheme.onPrimaryContainer
         : scheme.onTertiaryContainer;
 
+    // Plain text, no pictogram: the same wording works for every sport
+    // (a stadium or an airplane reads wrongly for NFL, NBA or UFC).
     return Semantics(
       key: Key(
         stadium
@@ -388,17 +390,18 @@ class _FollowedPlaceChip extends StatelessWidget {
       label: followedFixturePlaceSemanticsLabel(place),
       child: ExcludeSemantics(
         child: Container(
-          width: 36,
-          height: 36,
-          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             color: background,
-            shape: BoxShape.circle,
-            border: Border.all(color: foreground.withValues(alpha: 0.72)),
+            borderRadius: BorderRadius.circular(999),
           ),
-          child: stadium
-              ? StadiumCueMark(color: foreground)
-              : TransitCueMark(color: foreground, cutout: background),
+          child: Text(
+            stadium ? tr('ホーム') : tr('アウェイ'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ),
     );
