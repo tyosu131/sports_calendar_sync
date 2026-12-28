@@ -163,7 +163,11 @@ class _TeamSearchScaffoldState extends ConsumerState<_TeamSearchScaffold> {
             ],
           ),
           bottomNavigationBar: showSubNav
-              ? SportSubNavBar(selectedIndex: _subNavIndex)
+              ? SportSubNavBar(
+                  selectedIndex: _subNavIndex,
+                  // This screen is pushed over Home, so ホーム goes back there.
+                  onHomeReselected: () => context.go('/'),
+                )
               : null,
         );
       },

@@ -33,6 +33,18 @@ void main() {
       expect(ics, contains('DTSTART:20260701T103045Z'));
     });
 
+    test('reserves the shared two-hour block with DTEND', () {
+      final ics = LocalIcsBuilder.buildForTeam(
+        teamId: 'kashima_antlers',
+        games: [_sampleGame(startTimeUtc: DateTime.utc(2026, 7, 1, 23, 30, 0))],
+        generatedAtUtc: DateTime.utc(2026),
+      );
+
+      expect(ics, contains('DTSTART:20260701T233000Z'));
+      expect(ics, contains('DTEND:20260702T013000Z'));
+      expect(LocalIcsBuilder.eventBlockDuration, const Duration(hours: 2));
+    });
+
     test('uses a deterministic UID and Japanese team names in SUMMARY', () {
       final ics = LocalIcsBuilder.buildForTeam(
         teamId: 'kashima_antlers',

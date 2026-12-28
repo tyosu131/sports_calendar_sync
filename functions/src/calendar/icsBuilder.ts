@@ -1,5 +1,6 @@
 import { GameStatus } from "../types";
 import { presentCalendarGame } from "./eventPresentation";
+import { SYNTHETIC_EVENT_DURATION_MS } from "./eventDuration";
 
 export interface CalendarGame {
   id: string;
@@ -63,6 +64,9 @@ export function buildCalendar(games: readonly CalendarGame[]): string {
     // clock dependency; freshness is represented by each game's DTSTART.
     lines.push("DTSTAMP:19700101T000000Z");
     lines.push(`DTSTART:${utc(game.kickoffUtc)}`);
+    // Fixed display block, identical to the Google Calendar event length, so
+    // subscribed calendars reserve time instead of showing a zero-length event.
+    lines.push(`DTEND:${utc(new Date(game.kickoffUtc.getTime() + SYNTHETIC_EVENT_DURATION_MS))}`);
     const presentation = presentCalendarGame(game);
     lines.push(`SUMMARY:${text(presentation.title)}`);
     if (presentation.venue) lines.push(`LOCATION:${text(presentation.venue)}`);

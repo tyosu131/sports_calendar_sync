@@ -1,9 +1,10 @@
 import { createHash } from "crypto";
 import { CalendarGame } from "../calendar/icsBuilder";
 import { presentCalendarGame } from "../calendar/eventPresentation";
+import { SYNTHETIC_EVENT_DURATION_MS } from "../calendar/eventDuration";
 
+export { SYNTHETIC_EVENT_DURATION_MS };
 export const MANAGED_EVENT_MARKER = "1";
-export const SYNTHETIC_EVENT_DURATION_MS = 2 * 60 * 60 * 1000;
 
 export interface GoogleEvent {
   id: string;

@@ -5,11 +5,15 @@ import '../../domain/policies/team_display_name_policy.dart';
 /// Builds a local, copyable iCalendar document for Free MVP flows.
 ///
 /// This is intentionally local-only: it does not publish a URL, call Cloud
-/// Functions, or write any backend state.  DTEND is omitted because game
-/// durations differ across sports and the current Free MVP data model does not
-/// carry an authoritative end time.
+/// Functions, or write any backend state.  The data model carries no
+/// authoritative end time, so every event gets the same fixed display block
+/// ([eventBlockDuration]) that the server ICS feed and Google Calendar events
+/// use. It only reserves time on the calendar; it is not a match duration.
 class LocalIcsBuilder {
   const LocalIcsBuilder._();
+
+  /// Must equal `SYNTHETIC_EVENT_DURATION_MS` in `functions/src/calendar/eventDuration.ts`.
+  static const eventBlockDuration = Duration(hours: 2);
 
   static const _uidDomain = 'sports-calendar-sync.local';
   static const _prodId = '-//sports_calendar_sync//Free MVP Local ICS//EN';
@@ -45,6 +49,7 @@ class LocalIcsBuilder {
       'UID:${_escapeText('${game.id}@$_uidDomain')}',
       'DTSTAMP:$dtStamp',
       'DTSTART:${_formatUtc(game.startTimeUtcDateTime)}',
+      'DTEND:${_formatUtc(game.startTimeUtcDateTime.add(eventBlockDuration))}',
       'SUMMARY:${_escapeText(_summaryFor(game))}',
       'DESCRIPTION:${_escapeText(_descriptionFor(game))}',
       'LOCATION:${_escapeText(teamDisplayNames.venueName(game) ?? '')}',
