@@ -144,9 +144,7 @@ void main() {
     expect(away.contains('移動'), isFalse);
   });
 
-  testWidgets('home card shows a stadium icon on the home side', (
-    tester,
-  ) async {
+  testWidgets('home card shows a HOME label on the home side', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpCard(
       tester,
@@ -154,8 +152,8 @@ void main() {
       perspectiveTeamIds: const ['kashima_antlers'],
     );
 
-    expect(find.byKey(const Key('stadium-cue-icon')), findsOneWidget);
-    expect(find.byKey(const Key('transit-cue-icon')), findsNothing);
+    expect(_cueLabel('stadium'), findsOneWidget);
+    expect(_cueLabel('travel'), findsNothing);
     expect(find.byKey(const Key('venue-pin-mark')), findsOneWidget);
     expect(find.byIcon(Icons.stadium), findsNothing);
     expect(find.byIcon(Icons.directions_transit), findsNothing);
@@ -163,7 +161,6 @@ void main() {
     expect(find.text('スタジアム'), findsNothing);
     expect(find.text('移動'), findsNothing);
     expect(find.byIcon(Icons.flight), findsNothing);
-    await _expectPaintedMark(tester, const Key('stadium-cue-icon'));
     await _expectPaintedMark(tester, const Key('venue-pin-mark'));
     expect(
       tester.getSemantics(
@@ -189,9 +186,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('away card shows a transit icon on the away side', (
-    tester,
-  ) async {
+  testWidgets('away card shows an AWAY label on the away side', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpCard(
       tester,
@@ -205,8 +200,8 @@ void main() {
       perspectiveTeamIds: const ['kashima_antlers'],
     );
 
-    expect(find.byKey(const Key('transit-cue-icon')), findsOneWidget);
-    expect(find.byKey(const Key('stadium-cue-icon')), findsNothing);
+    expect(_cueLabel('travel'), findsOneWidget);
+    expect(_cueLabel('stadium'), findsNothing);
     expect(find.byKey(const Key('venue-pin-mark')), findsOneWidget);
     expect(find.byIcon(Icons.directions_transit), findsNothing);
     expect(find.byIcon(Icons.stadium), findsNothing);
@@ -215,7 +210,6 @@ void main() {
     expect(find.text('移動'), findsNothing);
     expect(find.byIcon(Icons.flight), findsNothing);
     expect(find.byIcon(Icons.airplanemode_active), findsNothing);
-    await _expectPaintedMark(tester, const Key('transit-cue-icon'));
     expect(
       tester.getSemantics(
         find.byKey(const Key('followed-fixture-place-travel')),
@@ -228,7 +222,7 @@ void main() {
   });
 
   testWidgets(
-    'BOTH followed shows stadium on the home side and transit on the away side',
+    'BOTH followed shows HOME on the home side and AWAY on the away side',
     (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpCard(
@@ -242,8 +236,8 @@ void main() {
         perspectiveTeamIds: const ['kashima_antlers', 'gamba_osaka'],
       );
 
-      expect(find.byKey(const Key('stadium-cue-icon')), findsOneWidget);
-      expect(find.byKey(const Key('transit-cue-icon')), findsOneWidget);
+      expect(_cueLabel('stadium'), findsOneWidget);
+      expect(_cueLabel('travel'), findsOneWidget);
       expect(find.text('スタジアム'), findsNothing);
       expect(find.text('移動'), findsNothing);
       expect(
@@ -271,16 +265,16 @@ void main() {
       game: _game(homeTeamId: 'arsenal', awayTeamId: 'chelsea'),
       perspectiveTeamIds: const [],
     );
-    expect(find.byKey(const Key('stadium-cue-icon')), findsNothing);
-    expect(find.byKey(const Key('transit-cue-icon')), findsNothing);
+    expect(_cueLabel('stadium'), findsNothing);
+    expect(_cueLabel('travel'), findsNothing);
 
     await _pumpCard(
       tester,
       game: _game(homeTeamId: 'kashima_antlers', awayTeamId: null),
       perspectiveTeamIds: const ['goal-opponent'],
     );
-    expect(find.byKey(const Key('stadium-cue-icon')), findsNothing);
-    expect(find.byKey(const Key('transit-cue-icon')), findsNothing);
+    expect(_cueLabel('stadium'), findsNothing);
+    expect(_cueLabel('travel'), findsNothing);
     expect(find.text('スタジアム'), findsNothing);
     expect(find.text('移動'), findsNothing);
   });
@@ -336,8 +330,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(GameCard), findsOneWidget);
-    expect(find.byKey(const Key('stadium-cue-icon')), findsOneWidget);
-    expect(find.byKey(const Key('transit-cue-icon')), findsNothing);
+    expect(_cueLabel('stadium'), findsOneWidget);
+    expect(_cueLabel('travel'), findsNothing);
     expect(
       tester.getSemantics(
         find.byKey(const Key('followed-fixture-place-stadium')),
@@ -421,14 +415,14 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('home-sport-page-favorites')),
-        matching: find.byKey(const Key('stadium-cue-icon')),
+        matching: _cueLabel('stadium'),
       ),
       findsNWidgets(2),
     );
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('home-sport-page-favorites')),
-        matching: find.byKey(const Key('transit-cue-icon')),
+        matching: _cueLabel('travel'),
       ),
       findsNWidgets(2),
     );
@@ -438,14 +432,14 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('home-sport-page-football')),
-        matching: find.byKey(const Key('stadium-cue-icon')),
+        matching: _cueLabel('stadium'),
       ),
       findsNWidgets(2),
     );
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('home-sport-page-football')),
-        matching: find.byKey(const Key('transit-cue-icon')),
+        matching: _cueLabel('travel'),
       ),
       findsNWidgets(2),
     );
@@ -552,14 +546,20 @@ Future<void> _pumpCard(
   await tester.pumpAndSettle();
 }
 
+/// The text chip of one side. Plain text, so it names the side in any sport.
+Finder _cueLabel(String side) => find.descendant(
+  of: find.byKey(Key('followed-fixture-place-$side')),
+  matching: find.text(side == 'stadium' ? 'ホーム' : 'アウェイ'),
+);
+
 void _expectCueOnHomeSide(WidgetTester tester) {
-  final cue = tester.getCenter(find.byKey(const Key('stadium-cue-icon')));
+  final cue = tester.getCenter(_cueLabel('stadium'));
   final card = tester.getCenter(find.byType(Card));
   expect(cue.dx, lessThan(card.dx));
 }
 
 void _expectCueOnAwaySide(WidgetTester tester) {
-  final cue = tester.getCenter(find.byKey(const Key('transit-cue-icon')));
+  final cue = tester.getCenter(_cueLabel('travel'));
   final card = tester.getCenter(find.byType(Card));
   expect(cue.dx, greaterThan(card.dx));
 }
