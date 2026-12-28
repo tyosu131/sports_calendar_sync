@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import '../models/game.dart';
 import '../models/team.dart';
 import 'club_presentation_data.dart';
@@ -108,6 +110,16 @@ class TeamPresentationLogoResolver {
   TeamPresentationLogoResolver(this.teams);
   final List<Team> teams;
 
+  /// Real team color of one side, from the canonical Team. Null when the
+  /// team is unknown, ambiguous, or has no stored color.
+  Color? sideColor(Game game, bool home) {
+    final id = home ? game.homeTeamId : game.awayTeamId;
+    if (id == null) return null;
+    final canonical = teams.where((team) => team.id == id).toList();
+    if (canonical.length != 1) return null;
+    return parseTeamPresentationColor(canonical.single.presentationColor);
+  }
+
   String? side(Game game, bool home) {
     final gameLogo = home ? game.homeTeamLogoUrl : game.awayTeamLogoUrl;
     if (hasPresentationLogo(gameLogo)) return gameLogo;
@@ -149,4 +161,11 @@ class TeamPresentationLogoResolver {
     }
     return entry?.logoUrl;
   }
+}
+
+/// Parses a reviewed `#RRGGBB` team color. Anything else is null.
+Color? parseTeamPresentationColor(String? value) {
+  final hex = value?.trim();
+  if (hex == null || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(hex)) return null;
+  return Color(0xFF000000 | int.parse(hex.substring(1), radix: 16));
 }

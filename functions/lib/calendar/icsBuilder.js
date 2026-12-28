@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.calendarEventUid = calendarEventUid;
 exports.buildCalendar = buildCalendar;
 const eventPresentation_1 = require("./eventPresentation");
+const eventDuration_1 = require("./eventDuration");
 const CRLF = "\r\n";
 function text(value) {
     return value
@@ -50,6 +51,9 @@ function buildCalendar(games) {
         // clock dependency; freshness is represented by each game's DTSTART.
         lines.push("DTSTAMP:19700101T000000Z");
         lines.push(`DTSTART:${utc(game.kickoffUtc)}`);
+        // Fixed display block, identical to the Google Calendar event length, so
+        // subscribed calendars reserve time instead of showing a zero-length event.
+        lines.push(`DTEND:${utc(new Date(game.kickoffUtc.getTime() + eventDuration_1.SYNTHETIC_EVENT_DURATION_MS))}`);
         const presentation = (0, eventPresentation_1.presentCalendarGame)(game);
         lines.push(`SUMMARY:${text(presentation.title)}`);
         if (presentation.venue)

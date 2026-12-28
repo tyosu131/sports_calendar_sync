@@ -14,6 +14,7 @@ import 'drawn_place_icons.dart';
 import 'game_presentation_scope.dart';
 import 'game_status_chip.dart';
 import 'team_presentation_badge.dart';
+import '../../core/config/app_strings.dart';
 
 /// Displays a single game/match as a card.
 class GameCard extends StatelessWidget {
@@ -43,12 +44,15 @@ class GameCard extends StatelessWidget {
       homeTeamId: game.homeTeamId,
       awayTeamId: game.awayTeamId,
       perspectiveTeamIds: perspectiveTeamIds,
+      competitionKey: game.competitionKey,
     );
     final showStatus = GameStatusPresentation.forStatus(game.status) != null;
     final kickoff = displayedKickoff(
       startTimeUtc: game.startTimeUtcDateTime,
       providerTimezone: game.timezone,
       venueName: game.venue,
+      competitionKey: game.competitionKey,
+      venueUtcOffsetMinutes: game.venueUtcOffsetMinutes,
     );
     final frames = competitionVsFrameColors(game.competitionKey);
 
@@ -69,8 +73,8 @@ class GameCard extends StatelessWidget {
               CompetitionBadge(competition: competition),
               const SizedBox(height: 8),
             ],
-            // Kickoff is JST from startTimeUTC. No authoritative venue
-            // timezone is stored, so provider `timezone` is not displayed.
+            // Kickoff is JST from startTimeUTC. Overseas competitions add
+            // one small line in the competition's reference clock.
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -100,7 +104,7 @@ class GameCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
-                                '今日',
+                                tr('今日'),
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: theme.colorScheme.onPrimary,
                                   fontWeight: FontWeight.bold,
@@ -122,6 +126,18 @@ class GameCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (kickoff.reference case final reference?) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          reference.text,
+                          key: const Key('game-card-reference-clock'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -150,51 +166,90 @@ class GameCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            // Teams row. Home and away frames differ in color and shape.
-            // The card surface stays the theme surface.
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: CompetitionVsSide(
-                      side: CompetitionVsSideKind.home,
-                      color: frames.home,
-                      child: _TeamSide(
-                        name: teamDisplayNames.homeName(game),
-                        nameColor: competitionVsFrameTextColor(frames.home),
-                        logoUrl: resolveGameTeamLogoUrl(
-                          game.homeTeamLogoUrl,
-                          homeTeamLogoUrlFallback ??
-                              GamePresentationScope.logo(context, game, true),
+            // An event card (e.g. UFC) has one title and no away side.
+            if (game.isSingleTitleEvent)
+              Container(
+                key: const Key('game-card-event-title'),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: competitionVsFrameFill(frames.home),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  teamDisplayNames.homeName(game),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: competitionVsFrameTextColor(frames.home),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              )
+            else
+              // Teams row. Home and away frames differ in color and shape.
+              // The card surface stays the theme surface.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: CompetitionVsSide(
+                        side: CompetitionVsSideKind.home,
+                        color: frames.home,
+                        child: _TeamSide(
+                          teamColor: GamePresentationScope.color(
+                            context,
+                            game,
+                            true,
+                          ),
+                          name: teamDisplayNames.homeName(game),
+                          nameColor: competitionVsFrameTextColor(frames.home),
+                          logoUrl: resolveGameTeamLogoUrl(
+                            game.homeTeamLogoUrl,
+                            homeTeamLogoUrlFallback ??
+                                GamePresentationScope.logo(context, game, true),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Center(child: _ScoreOrVs(game: game)),
-                  ),
-                  Expanded(
-                    child: CompetitionVsSide(
-                      side: CompetitionVsSideKind.away,
-                      color: frames.away,
-                      child: _TeamSide(
-                        name: teamDisplayNames.awayName(game),
-                        nameColor: competitionVsFrameTextColor(frames.away),
-                        logoUrl: resolveGameTeamLogoUrl(
-                          game.awayTeamLogoUrl,
-                          awayTeamLogoUrlFallback ??
-                              GamePresentationScope.logo(context, game, false),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Center(child: _ScoreOrVs(game: game)),
+                    ),
+                    Expanded(
+                      child: CompetitionVsSide(
+                        side: CompetitionVsSideKind.away,
+                        color: frames.away,
+                        child: _TeamSide(
+                          teamColor: GamePresentationScope.color(
+                            context,
+                            game,
+                            false,
+                          ),
+                          name: teamDisplayNames.awayName(game),
+                          nameColor: competitionVsFrameTextColor(frames.away),
+                          logoUrl: resolveGameTeamLogoUrl(
+                            game.awayTeamLogoUrl,
+                            awayTeamLogoUrlFallback ??
+                                GamePresentationScope.logo(
+                                  context,
+                                  game,
+                                  false,
+                                ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             // Venue
-            if (visibleVenue(game.venue) case final venue?) ...[
+            if (visibleVenue(teamDisplayNames.venueName(game))
+                case final venue?) ...[
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -243,8 +298,11 @@ class _TeamSide extends StatelessWidget {
     required this.name,
     required this.nameColor,
     required this.logoUrl,
+    this.teamColor,
   });
 
+  /// Real team color for the icon circle. Null keeps the neutral circle.
+  final Color? teamColor;
   final String name;
   final Color nameColor;
   final String? logoUrl;
@@ -256,7 +314,7 @@ class _TeamSide extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _GameTeamLogo(name: name, logoUrl: logoUrl),
+        _GameTeamLogo(name: name, logoUrl: logoUrl, teamColor: teamColor),
         const SizedBox(height: 6),
         Text(
           name,
@@ -274,18 +332,33 @@ class _TeamSide extends StatelessWidget {
 }
 
 class _GameTeamLogo extends StatelessWidget {
-  const _GameTeamLogo({required this.name, required this.logoUrl});
+  const _GameTeamLogo({
+    required this.name,
+    required this.logoUrl,
+    this.teamColor,
+  });
 
   final String name;
   final String? logoUrl;
+  final Color? teamColor;
 
   @override
-  Widget build(BuildContext context) => TeamPresentationBadge(
-    size: 48,
-    displayName: name,
-    logoUrl: logoUrl,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-  );
+  Widget build(BuildContext context) {
+    final color = teamColor;
+    return TeamPresentationBadge(
+      size: 48,
+      displayName: name,
+      logoUrl: logoUrl,
+      backgroundColor:
+          color ?? Theme.of(context).colorScheme.surfaceContainerHigh,
+      foregroundColor: color == null
+          ? null
+          : contrastRatio(Colors.white, color) >=
+                contrastRatio(Colors.black, color)
+          ? Colors.white
+          : Colors.black,
+    );
+  }
 }
 
 class _FollowedPlaceChip extends StatelessWidget {

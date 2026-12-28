@@ -1,13 +1,14 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SYNTHETIC_EVENT_DURATION_MS = exports.MANAGED_EVENT_MARKER = void 0;
+exports.MANAGED_EVENT_MARKER = exports.SYNTHETIC_EVENT_DURATION_MS = void 0;
 exports.googleEventId = googleEventId;
 exports.googleEventFor = googleEventFor;
 exports.reconcileEvents = reconcileEvents;
 const crypto_1 = require("crypto");
 const eventPresentation_1 = require("../calendar/eventPresentation");
+const eventDuration_1 = require("../calendar/eventDuration");
+Object.defineProperty(exports, "SYNTHETIC_EVENT_DURATION_MS", { enumerable: true, get: function () { return eventDuration_1.SYNTHETIC_EVENT_DURATION_MS; } });
 exports.MANAGED_EVENT_MARKER = "1";
-exports.SYNTHETIC_EVENT_DURATION_MS = 2 * 60 * 60 * 1000;
 /** Google permits base32hex event IDs; a prefixed SHA-256 hex digest is stable and valid. */
 function googleEventId(gameId) {
     if (!gameId)
@@ -25,7 +26,7 @@ function googleEventFor(game) {
         status: view.status === "postponed" ? "tentative" : "confirmed",
         start: { dateTime: game.kickoffUtc.toISOString() },
         // Google requires an end. It is adapter-only synthetic data, never canonical provider truth.
-        end: { dateTime: new Date(game.kickoffUtc.getTime() + exports.SYNTHETIC_EVENT_DURATION_MS).toISOString() },
+        end: { dateTime: new Date(game.kickoffUtc.getTime() + eventDuration_1.SYNTHETIC_EVENT_DURATION_MS).toISOString() },
         extendedProperties: { private: { sportsCalendarSync: exports.MANAGED_EVENT_MARKER, gameId: game.id } },
     };
 }

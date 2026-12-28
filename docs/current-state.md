@@ -1,5 +1,37 @@
 # Current State — sports_calendar_sync
 
+## Per-sport tabs, full English UI, followed-team colors (2026-11-01)
+
+Client only. No deploy.
+
+- Home and Team Search tabs are one per sport: 野球, サッカー, バスケ, アメフト, ホッケー, 格闘技 (その他スポーツ remains only for a category without its own tab). The tab bar scrolls horizontally.
+- 「名前の言語」 = English now switches the whole UI, not only names: screen text goes through `tr()` / `trArgs()` (`lib/core/config/app_strings.dart`, Japanese is the source text, English is the dictionary). A missing entry stays Japanese; `test/ui_language_test.dart` fails if any `tr()` text has no English entry. Dates, weekday headers, status labels, league titles and the Material locale follow the setting.
+- Foreign league titles show in English even in the automatic mode (Japanese domestic ones stay Japanese).
+- Home followed-team cards use the team's `presentationColor` when present, otherwise a stable decorative color per team id (not an official kit color). Nothing writes `presentationColor` yet.
+- Colors on screen: the vs frames stay per-competition palette colors (the same for every team of a league). The team icon circle in a game card and the Home followed-team card use the team's real `presentationColor` only; with no stored color they stay neutral (the earlier id-hash fallback on the Home card was removed because it looked like a real team color). The decorative per-id color remains on league browse cards. The away-side chevron mark and pointed shape on the vs frame were removed (both sides are rounded panels; home keeps a ground bar).
+- Team colors come from TheSportsDB through their own scheduled function `scheduledSyncTeamColors` (every 2 hours, 10 teams per run, `functions/src/pipelines/syncTeamColors.ts`). NFL teams use `lookupteam` by provider id. J1/J2/J3 and Premier League clubs use `searchteams` by `nameEn` and are accepted only when sport (Soccer), country (Japan / England) and the normalized name all match exactly one provider team. Saved fields: `presentationColor` (`#RRGGBB`), `presentationColorSource`, `presentationColorCheckedAt`. Owner-run checks (2026-11-01): Bengals `#FB4F14`, Arsenal `#EF0107`, Japan `#000080`, but Kawasaki Frontale has an empty color, so some clubs will have none from the provider; those are marked checked, asked again after 30 days, and stay neutral. Colors for them must be added by hand with a source. Home followed cards, game-card icon circles and league team cards prefer the stored color.
+- Not reproduced / not fixed: iPhone asks for FaceTime (owner wording; possibly Face ID from Google's sign-in page) after tapping Google Calendar; a stray 「＞」 on the followed-team row.
+
+## NFL / UFC scaffold, name language, away airplane, reference clock (2026-10-31)
+
+Client + Functions name policy only. No deploy, no Firestore write, no provider call.
+
+- `mma_ufc` (category `mma`) is added to `SportsRegistry`; NFL already existed. Both sit under その他スポーツ.
+- NFL / UFC production data come from TheSportsDB v1 (`functions/src/pipelines/syncTheSportsDb.ts`), daily at 05:00 JST (`scheduledSyncTheSportsDb`, manual `triggerTheSportsDbSync`). Not deployed yet.
+  - Free key evidence (owner-run, 2026-10-31): `eventsseason` stops at 15 events and `eventsday` at 3, so only `eventsround` is used. One NFL week returned all 16 games; UFC card numbers run in date order, one card per number. Fast consecutive calls returned non-JSON, so calls are spaced 3 s and retried once.
+  - NFL: rounds 1–18 of the season. Pre-season (round 500) is skipped. The post-season round number is unknown (19–23 and 125 were empty); revisit in January.
+  - UFC: the provider has no fighters per card, so the whole league is one follow item (`tsdb_league_4443`) and each card is one game with a single title. Only titles starting with `UFC` are kept (Contender Series dropped). Past cards stay `NS` at the provider, so a card is finished once it has started.
+  - Teams are created from provider ids (`tsdb_team_<id>`); there is no hand-kept roster. Games are upserted, never deleted.
+  - `venueUtcOffsetMinutes` is derived from the UTC instant and the venue wall clock; the provider's local date can be a day off and is not read. The app shows 「現地時間」 from it.
+  - First production runs (2026-11-01) hit 429 after about a dozen calls. Retry-After was 120 s, so a 40-call run could not finish inside the 540 s timeout. The sync now reads only the current NFL weeks (week 1 gives the season start; then the previous week and the next three) and the next 8 UFC cards (binary search by card number), about 20 calls. Calls are spaced 5 s; a 429 or non-JSON body is retried up to 3 times honoring Retry-After; a wait that would pass the 480 s run budget is not taken. Each competition is saved as soon as it is read, and `failedRounds` lists what could not be read. NFL games therefore appear for a rolling window, not the whole season. The limit of the shared key is still not documented.
+  - Whether the free test key `123` may be used in a public app is not confirmed. `THESPORTSDB_API_KEY` (default `123`) switches keys.
+- Name language: Japanese domestic competitions (J.League, Emperor's Cup, NPB, B.League) use Japanese; everything else uses English. A side whose provider `country` / `homeTeamCountry` / `awayTeamCountry` is Japan keeps Japanese in any competition. There is no hand-kept id list. Functions `displayTeamName` mirrors this (calendar output needs a Functions deploy to change).
+- Settings 「名前の言語」 reuses profile `preferredLanguage`: `ja` = automatic rule above, `en` = every team / person / venue / competition name in English. App chrome stays Japanese.
+- Optional game fields `venueJa` / `venueEn` / `homeTeamCountry` / `awayTeamCountry` and team field `presentationColor` (`#RRGGBB`) are read when present. No sync writes them yet.
+- Away cue is now a drawn airplane (still a home/away side cue, not a travel claim). UFC bouts show no home/away cue.
+- Overseas competitions add one small line in the competition's reference clock (UK time for Premier League, US Eastern for MLB / NBA / NFL / NHL / UFC). JST stays the main time.
+- Real-device confirmation is pending.
+
 ## V1.5 stabilization and release closure (2026-10-11)
 
 - Repository implementation and stabilization are merged through PR #55 (`c7e467e`). The latest client hardening separates signed-out / loading / profile-error / missing-profile states, keeps follow write failures user-visible, fails closed on malformed Firestore data and unknown stored game status, and aligns domestic presentation-master lookup with the shared Japanese-domestic classification.

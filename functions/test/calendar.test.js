@@ -7,11 +7,26 @@ const game = (changes = {}) => ({
   homeTeamName: "Home", awayTeamName: "Away", status: "scheduled", ...changes,
 });
 
-test("one game produces one event without an invented end", () => {
+test("one game produces one event with the shared two-hour display block", () => {
   const result = buildCalendar([game()]);
   assert.equal((result.match(/BEGIN:VEVENT/g) || []).length, 1);
   assert.match(result, /DTSTART:20260920T100000Z/);
-  assert.doesNotMatch(result, /DTEND/);
+  assert.match(result, /DTEND:20260920T120000Z/);
+});
+
+test("the ICS block length equals the Google Calendar event length", () => {
+  const { SYNTHETIC_EVENT_DURATION_MS: google } = require("../lib/googleCalendar/reconciliation");
+  const { SYNTHETIC_EVENT_DURATION_MS: shared } = require("../lib/calendar/eventDuration");
+  assert.equal(google, shared);
+  assert.equal(shared, 2 * 60 * 60 * 1000);
+});
+
+test("changing the kickoff moves DTEND with DTSTART and keeps the UID", () => {
+  const first = buildCalendar([game()]);
+  const moved = buildCalendar([game({ kickoffUtc: new Date("2026-09-21T23:30:00Z") })]);
+  assert.match(moved, /DTSTART:20260921T233000Z/);
+  assert.match(moved, /DTEND:20260922T013000Z/);
+  assert.equal(first.match(/UID:.+/)[0], moved.match(/UID:.+/)[0]);
 });
 
 test("identity is stable while changed kickoff changes DTSTART", () => {

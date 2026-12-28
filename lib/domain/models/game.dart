@@ -95,7 +95,12 @@ class Game {
     this.awayTeamProviderName,
     this.homeTeamLogoUrl,
     this.awayTeamLogoUrl,
+    this.homeTeamCountry,
+    this.awayTeamCountry,
     this.venue,
+    this.venueJa,
+    this.venueEn,
+    this.venueUtcOffsetMinutes,
     this.homeScore,
     this.awayScore,
     this.broadcastPlatforms = const [],
@@ -150,7 +155,23 @@ class Game {
   final String timezone;
 
   final GameStatus status;
+
+  /// Provider nationality / country of each participant (e.g. `Japan`).
+  /// Written by sync from provider data; drives Japanese/English names.
+  final String? homeTeamCountry;
+  final String? awayTeamCountry;
+
+  /// Venue as stored by the provider (language not guaranteed).
   final String? venue;
+
+  /// Optional reviewed Japanese / English venue names. When present, the
+  /// display-name policy picks one by language; otherwise [venue] is shown.
+  final String? venueJa;
+  final String? venueEn;
+
+  /// Venue clock offset from UTC in minutes, written by sync when the
+  /// provider gives a venue wall clock. Null when unknown.
+  final int? venueUtcOffsetMinutes;
   final int? homeScore;
   final int? awayScore;
 
@@ -275,6 +296,23 @@ class Game {
       // scheduled match. Calendar rejects the same value.
       status: _status(decoder, data),
       venue: decoder.optional<String>(data, 'venue', expected: 'String'),
+      homeTeamCountry: decoder.optional<String>(
+        data,
+        'homeTeamCountry',
+        expected: 'String',
+      ),
+      awayTeamCountry: decoder.optional<String>(
+        data,
+        'awayTeamCountry',
+        expected: 'String',
+      ),
+      venueJa: decoder.optional<String>(data, 'venueJa', expected: 'String'),
+      venueEn: decoder.optional<String>(data, 'venueEn', expected: 'String'),
+      venueUtcOffsetMinutes: decoder.optional<int>(
+        data,
+        'venueUtcOffsetMinutes',
+        expected: 'int',
+      ),
       homeScore: decoder.optional<int>(data, 'homeScore', expected: 'int'),
       awayScore: decoder.optional<int>(data, 'awayScore', expected: 'int'),
       broadcastPlatforms: broadcastList,
@@ -366,6 +404,12 @@ class Game {
       'timezone': timezone,
       'status': status.name,
       if (venue != null) 'venue': venue,
+      if (homeTeamCountry != null) 'homeTeamCountry': homeTeamCountry,
+      if (awayTeamCountry != null) 'awayTeamCountry': awayTeamCountry,
+      if (venueJa != null) 'venueJa': venueJa,
+      if (venueEn != null) 'venueEn': venueEn,
+      if (venueUtcOffsetMinutes != null)
+        'venueUtcOffsetMinutes': venueUtcOffsetMinutes,
       if (homeScore != null) 'homeScore': homeScore,
       if (awayScore != null) 'awayScore': awayScore,
       'broadcastPlatforms': broadcastPlatforms.map((b) => b.toMap()).toList(),
@@ -378,4 +422,8 @@ class Game {
   }
 
   DateTime get startTimeUtcDateTime => startTimeUtc.toDate();
+
+  /// A card with one title and no away side (e.g. a UFC event).
+  bool get isSingleTitleEvent =>
+      awayTeamId == null && awayTeamNameJa.trim().isEmpty;
 }

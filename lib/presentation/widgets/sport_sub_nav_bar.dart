@@ -7,9 +7,17 @@ import '../../domain/policies/home_sport_navigation.dart';
 /// Selected state uses a filled icon, a heavier label, and the indicator.
 /// Color is not the only difference. Labels stay visible.
 class SportSubNavBar extends StatelessWidget {
-  const SportSubNavBar({super.key, required this.selectedIndex});
+  const SportSubNavBar({
+    super.key,
+    required this.selectedIndex,
+    this.onHomeReselected,
+  });
 
   final ValueNotifier<int> selectedIndex;
+
+  /// Called when ホーム is tapped while it is already selected. Screens that
+  /// are not the Home screen itself (e.g. チームを探す) use it to return Home.
+  final VoidCallback? onHomeReselected;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +44,12 @@ class SportSubNavBar extends StatelessWidget {
             selectedIndex: safeIndex,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             onDestinationSelected: (value) {
-              if (selectedIndex.value == value) return;
+              if (selectedIndex.value == value) {
+                if (sportSubNavDestinations[value].id == SportSubNavIds.home) {
+                  onHomeReselected?.call();
+                }
+                return;
+              }
               selectedIndex.value = value;
             },
             destinations: [
